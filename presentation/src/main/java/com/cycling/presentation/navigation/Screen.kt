@@ -38,7 +38,34 @@ sealed interface Screen : NavKey {
     /** 元数据刮削：用在线目录补全本地歌曲的标题 / 艺术家 / 专辑 / 封面。 */
     @Serializable
     data object MetadataScrape : Screen
+
+    /** 歌单广场：QQ 音乐的推荐歌单与榜单（只逛不写库，见 ADR-0001）。 */
+    @Serializable
+    data object Square : Screen
+
+    /**
+     * 广场里点开的歌单 / 榜单。
+     *
+     * 展示用的元数据（标题 / 封面 / 策展人 / 更新频率）由上一页带过来，头部首帧就能画出来，
+     * 不必等详情接口；曲目本身仍然现取。
+     */
+    @Serializable
+    data class SquareDetail(
+        val kind: SquareDetailKind,
+        val id: String,
+        val title: String,
+        val creator: String = "",
+        val coverUrl: String? = null,
+        /** 卡片上已知的曲目数，用于头部元数据行；详情加载完成后以实际曲目为准。 */
+        val trackCount: Int = 0,
+        /** 榜单的更新频率文案（「每日更新」），歌单为空。 */
+        val updateTip: String = ""
+    ) : Screen
 }
+
+/** 广场详情的两种形态。歌单按歌单原顺序，榜单按榜单位次。 */
+@Serializable
+enum class SquareDetailKind { PLAYLIST, CHART }
 
 sealed interface LibraryDestination : Screen {
     @Serializable

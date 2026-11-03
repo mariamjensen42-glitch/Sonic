@@ -11,6 +11,7 @@ import com.cycling.domain.repository.SongRepository
 import com.cycling.domain.scrape.ScrapeMatch
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.cancellation.CancellationException
 import kotlin.math.abs
 import kotlinx.coroutines.flow.first
 
@@ -62,7 +63,7 @@ class ImportOnlinePlaylistUseCase @Inject constructor(
             PlaylistFetchResult.NotAccessible -> return ImportOnlinePlaylistOutcome.NotAccessible
             is PlaylistFetchResult.Failed -> return ImportOnlinePlaylistOutcome.Failed(result.message)
         }
-        return persist(fetched, onProgress)
+        return persistSafely(fetched, onProgress)
     }
 
     /**
@@ -81,7 +82,35 @@ class ImportOnlinePlaylistUseCase @Inject constructor(
             PlaylistFetchResult.NotAccessible -> return ImportOnlinePlaylistOutcome.NotAccessible
             is PlaylistFetchResult.Failed -> return ImportOnlinePlaylistOutcome.Failed(result.message)
         }
-        return persist(fetched, onProgress)
+        return persistSafely(fetched, onProgress)
+    }
+
+    /**
+     * 导入一张**已经抓好曲目**的歌单（歌单广场的「导入到本地歌单」）。
+     *
+     * 广场页为了展示曲目本来就把详情抓全了，再走一次网络纯属重复请求；
+     * 落库逻辑与上面两个入口共用 [persist]，匹配规则不会分叉。
+     */
+    suspend fun importFetched(
+        playlist: ImportedPlaylist,
+        onProgress: suspend (done: Int, total: Int) -> Unit = { _, _ -> }
+    ): ImportOnlinePlaylistOutcome = persistSafely(playlist, onProgress)
+
+    /**
+     * 落库失败统一收敛成 [ImportOnlinePlaylistOutcome.Failed]。
+     *
+     * 取消（协程被取消）必须原样抛出：把它当成失败会吞掉取消信号，
+     * 页面退出了还在往回写状态。
+     */
+    private suspend fun persistSafely(
+        fetched: ImportedPlaylist,
+        onProgress: suspend (done: Int, total: Int) -> Unit
+    ): ImportOnlinePlaylistOutcome = try {
+        persist(fetched, onProgress)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        ImportOnlinePlaylistOutcome.Failed(e.message)
     }
 
     /** 歌单已拿到手之后的落库流程：建歌单 → 逐首对本地 → 写指针 → 关联。 */
@@ -96,34 +125,40 @@ class ImportOnlinePlaylistUseCase @Inject constructor(
         val playlistName = uniqueName(fetched)
         val playlistId = playlistRepository.createPlaylist(playlistName, fetched.description)
 
-        // 本地索引一次建好：逐首去查 `searchSongs` 是 `LIKE '%x%'` 全表扫，几百首会慢到几十秒
-        val localIndex = localSongsByTitle()
-        val songIds = ArrayList<Long>(tracks.size)
-        var localMatched = 0
-        tracks.forEachIndexed { index, track ->
-            val local = findLocalMatch(track, localIndex)
-            if (local != null) {
-                songIds += local.id
-                localMatched++
-            } else {
-                // 只写指针：可播的 URL 每次播放时由音源脚本现取，入库的地址会过期
-                val online = track.toDownloadSong()
-                songRepository.upsertOnlineSong(online)
-                songIds += online.id
+        try {
+            // 本地索引一次建好：逐首去查 `searchSongs` 是 `LIKE '%x%'` 全表扫，几百首会慢到几十秒
+            val localIndex = localSongsByTitle()
+            val songIds = ArrayList<Long>(tracks.size)
+            var localMatched = 0
+            tracks.forEachIndexed { index, track ->
+                val local = findLocalMatch(track, localIndex)
+                if (local != null) {
+                    songIds += local.id
+                    localMatched++
+                } else {
+                    // 只写指针：可播的 URL 每次播放时由音源脚本现取，入库的地址会过期
+                    val online = track.toDownloadSong()
+                    songRepository.upsertOnlineSong(online)
+                    songIds += online.id
+                }
+                // 逐首回调会让界面每 16ms 重组一次；每十首报一次足够了
+                if ((index + 1) % PROGRESS_STEP == 0 || index == tracks.lastIndex) {
+                    onProgress(index + 1, tracks.size)
+                }
             }
-            // 逐首回调会让界面每 16ms 重组一次；每十首报一次足够了
-            if ((index + 1) % PROGRESS_STEP == 0 || index == tracks.lastIndex) {
-                onProgress(index + 1, tracks.size)
-            }
-        }
 
-        val imported = playlistRepository.addSongsToPlaylist(playlistId, songIds)
-        return ImportOnlinePlaylistOutcome.Imported(
-            playlistId = playlistId,
-            playlistName = playlistName,
-            imported = imported,
-            localMatched = localMatched
-        )
+            val imported = playlistRepository.addSongsToPlaylist(playlistId, songIds)
+            return ImportOnlinePlaylistOutcome.Imported(
+                playlistId = playlistId,
+                playlistName = playlistName,
+                imported = imported,
+                localMatched = localMatched
+            )
+        } catch (e: Exception) {
+            // 半张空歌单比导入失败更糟：用户会以为导入成功了。建了就要负责删掉。
+            runCatching { playlistRepository.deletePlaylist(playlistId) }
+            throw e
+        }
     }
 
     /**

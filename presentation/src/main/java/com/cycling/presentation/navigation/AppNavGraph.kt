@@ -51,6 +51,9 @@ import com.cycling.presentation.songdetail.SongDetailScreen
 import com.cycling.presentation.songdetail.SongDetailViewModel
 import com.cycling.presentation.songs.SongsScreen
 import com.cycling.presentation.songs.SongsViewModel
+import com.cycling.presentation.square.SquareDetailScreen
+import com.cycling.presentation.square.SquareDetailViewModel
+import com.cycling.presentation.square.SquareScreen
 import com.cycling.presentation.stats.StatsScreen
 
 /**
@@ -139,6 +142,7 @@ fun AppNavGraph(
                 onNavigateToSongs = { navigator.navigate(LibraryDestination.Songs) },
                 onNavigateToStats = { navigator.navigate(Screen.Stats) },
                 onNavigateToLeaderboard = { navigator.navigate(Screen.Leaderboard) },
+                onNavigateToSquare = { navigator.navigate(Screen.Square) },
                 bottomPadding = bottomContentPadding,
                 queueActions = songQueueActions,
                 // 「我喜欢」盖住整个 tab，不是一个导航路由：底栏让位只能由页面自己报上来。
@@ -205,6 +209,47 @@ fun AppNavGraph(
                 onNavigateBack = { navigator.goBack() },
                 onNavigateToPlayer = { navigateToPlayer() },
                 onNavigateToStats = { navigator.navigate(Screen.Stats) }
+            )
+        }
+
+        entry<Screen.Square> { _ ->
+            SquareScreen(
+                onNavigateBack = { navigator.goBack() },
+                onNavigateToDetail = { destination -> navigator.navigate(destination) }
+            )
+        }
+
+        entry<Screen.SquareDetail> { key ->
+            val viewModel = hiltViewModel<SquareDetailViewModel, SquareDetailViewModel.Factory>(
+                creationCallback = { factory -> factory.create(key) }
+            )
+            val detailState by viewModel.uiState.collectAsStateWithLifecycle()
+            SquareDetailScreen(
+                viewModel = viewModel,
+                onNavigateBack = { navigator.goBack() },
+                onNavigateToPlayer = { songId ->
+                    // 在线曲目只带指针：先入队再由播放器取链，取不到会自己弹失败提示。
+                    val queue = detailState.songs
+                    val song = queue.find { it.id == songId } ?: return@SquareDetailScreen
+                    playerViewModel.handleIntent(
+                        com.cycling.presentation.player.PlayerIntent.PlaySong(song, queue)
+                    )
+                    navigateToPlayer()
+                },
+                onPlayShuffled = { queue ->
+                    val first = queue.firstOrNull() ?: return@SquareDetailScreen
+                    playerViewModel.handleIntent(
+                        com.cycling.presentation.player.PlayerIntent.PlaySong(first, queue)
+                    )
+                    playerViewModel.handleIntent(
+                        com.cycling.presentation.player.PlayerIntent.ToggleShuffleMode
+                    )
+                    navigateToPlayer()
+                },
+                onNavigateToPlaylist = { playlistId ->
+                    navigator.navigate(LibraryDestination.PlaylistDetail(playlistId))
+                },
+                queueActions = songQueueActions
             )
         }
 
@@ -322,6 +367,7 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
             onNavigateToSongs = { navigator.navigate(LibraryDestination.Songs) },
             onNavigateToStats = { navigator.navigate(Screen.Stats) },
             onNavigateToLeaderboard = { navigator.navigate(Screen.Leaderboard) },
+            onNavigateToSquare = { navigator.navigate(Screen.Square) },
             queueActions = queueActions
         )
     }

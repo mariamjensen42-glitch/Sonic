@@ -2,6 +2,7 @@ package com.cycling.data.api.playlist
 
 import com.cycling.data.api.cover.jsonObjectOrNull
 import com.cycling.data.api.cover.textOf
+import com.cycling.data.api.playlist.dto.QqPlaylistDto
 import com.cycling.data.api.playlist.dto.QqPlaylistResponse
 import com.cycling.data.api.playlist.dto.QqPlaylistSongDto
 import com.cycling.domain.model.ImportedPlaylist
@@ -48,37 +49,62 @@ class QqPlaylistApi @Inject constructor(
             val disstid = resolveDisstid(shareText) ?: return@withContext PlaylistFetchResult.InvalidLink
             Timber.d("QqPlaylistApi: disstid=$disstid")
 
-            val request = Request.Builder()
-                .url(detailUrl(disstid))
-                .header("Referer", "$QQ_WEB/")
-                .build()
-            val payload = client.textOf(request)?.jsonObjectOrNull()
-                ?: return@withContext PlaylistFetchResult.Failed(null)
-            val response = runCatching { json.decodeFromString<QqPlaylistResponse>(payload) }
-                .onFailure { Timber.w(it, "QqPlaylistApi: unreadable playlist $disstid") }
-                .getOrNull() ?: return@withContext PlaylistFetchResult.Failed(null)
-
-            if (response.code != 0) {
-                Timber.w("QqPlaylistApi: code=${response.code} subcode=${response.subcode}")
-                return@withContext PlaylistFetchResult.Failed(null)
+            val detail = when (val result = readDetail(disstid)) {
+                is DetailLookup.Found -> result.detail
+                DetailLookup.NotAccessible -> return@withContext PlaylistFetchResult.NotAccessible
+                DetailLookup.Failed -> return@withContext PlaylistFetchResult.Failed(null)
             }
-            // 私密 / 已删除的歌单 code 仍是 0，只是 cdlist 空着 —— 这个接口不告诉我们到底是哪种
-            val detail = response.cdlist.firstOrNull()
-                ?: return@withContext PlaylistFetchResult.NotAccessible
             if (detail.songlist.isEmpty()) {
                 return@withContext PlaylistFetchResult.NotAccessible
             }
-
-            PlaylistFetchResult.Success(
-                ImportedPlaylist(
-                    source = OnlineSource.QQ,
-                    name = detail.dissname.ifBlank { "QQ 音乐歌单" },
-                    description = detail.desc.takeIf { it.isNotBlank() },
-                    coverUrl = detail.logo.takeIf { it.isNotBlank() },
-                    tracks = detail.songlist.mapNotNull { it.toMusicInfo() }
-                )
-            )
+            PlaylistFetchResult.Success(detail.toImportedPlaylist())
         }
+
+    /**
+     * 按 **disstid 直接取详情**，给歌单广场用。
+     *
+     * 广场的卡片本来就带着 id，不需要再从分享文本里挖；解析路径与 [fetchPlaylist] 共用
+     * [readDetail]，字段规则不会分叉。歌单不可读（私密 / 已删除 / 空曲目）返回 null。
+     */
+    suspend fun fetchByDisstid(disstid: String): ImportedPlaylist? = withContext(Dispatchers.IO) {
+        val detail = (readDetail(disstid) as? DetailLookup.Found)?.detail ?: return@withContext null
+        if (detail.songlist.isEmpty()) return@withContext null
+        detail.toImportedPlaylist()
+    }
+
+    /** 详情查找的三种结局。区分「读失败」与「读到了但没权限」：两者的用户提示不同。 */
+    private sealed interface DetailLookup {
+        data class Found(val detail: QqPlaylistDto) : DetailLookup
+        data object NotAccessible : DetailLookup
+        data object Failed : DetailLookup
+    }
+
+    private fun readDetail(disstid: String): DetailLookup {
+        val request = Request.Builder()
+            .url(detailUrl(disstid))
+            .header("Referer", "$QQ_WEB/")
+            .build()
+        val payload = client.textOf(request)?.jsonObjectOrNull()
+            ?: return DetailLookup.Failed
+        val response = runCatching { json.decodeFromString<QqPlaylistResponse>(payload) }
+            .onFailure { Timber.w(it, "QqPlaylistApi: unreadable playlist $disstid") }
+            .getOrNull() ?: return DetailLookup.Failed
+        if (response.code != 0) {
+            Timber.w("QqPlaylistApi: code=${response.code} subcode=${response.subcode}")
+            return DetailLookup.Failed
+        }
+        // 私密 / 已删除的歌单 code 仍是 0，只是 cdlist 空着 —— 这个接口不告诉我们到底是哪种
+        val detail = response.cdlist.firstOrNull() ?: return DetailLookup.NotAccessible
+        return DetailLookup.Found(detail)
+    }
+
+    private fun QqPlaylistDto.toImportedPlaylist() = ImportedPlaylist(
+        source = OnlineSource.QQ,
+        name = dissname.ifBlank { "QQ 音乐歌单" },
+        description = desc.takeIf { it.isNotBlank() },
+        coverUrl = logo.takeIf { it.isNotBlank() },
+        tracks = songlist.mapNotNull { it.toMusicInfo() }
+    )
 
     /**
      * 从「分享文本 / 链接 / 裸 id」里挖出歌单 id。

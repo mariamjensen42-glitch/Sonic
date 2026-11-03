@@ -93,6 +93,9 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
     读写、DFF 只读；Opus 与裸 AAC 退到 `MediaMetadataRetriever` 拿基础字段）
   - `api/` — 远程 API：DeepSeek（`DeepSeekApiService` 类 + `dto/`）、在线歌词（`api/lyrics/`，`OnlineLyricsProvider` 的 AMLL / 网易云 / QQ 音乐 / 酷狗 / LRCLIB / 音源脚本（`LxLyricsProvider`）实现 + `dto/`）、在线封面与元数据（`api/cover/`）、在线目录搜索（`api/search/`，网易云 / QQ / 酷狗 / 酷我 / 咪咕 → 带平台 id 的 `MusicInfo`）、
     QQ 音乐账号（`api/qqmusic/`：`QQMusicQrLoginClient` 原生扫码登录，QQ / 微信双通道，无 WebView；`QQMusicAccountApi` 取账号资料并校验凭据；`QQMusicLoginParsing` 是纯解析层；`QQMusicSessionProvider` 给 QQ 接口提供当前登录态，读不到按游客处理 —— 登录是增强项，缺了它接口照常匿名可用）
+  - `api/qqmusic/` 的广场三件套：`QQMusicMusicuClient`（`musicu.fcg` 协议层：`module`/`method`/`param`/`g_tk`/错误解析只此一份）、
+    `QQMusicSquareApi`（推荐歌单 / 榜单列表 / 榜单曲目三支接口）、`QQMusicSquareParsing`（纯解析层，
+    单测直接喂线上真实响应）；广场的公开歌单详情复用 `api/playlist/QqPlaylistApi.fetchByDisstid`
   - `online/` — LX 音源脚本（洛雪协议）：`lx/` 是 QuickJS 运行时（`LxJsRuntime`）、脚本生命周期（`LxScriptRunner`）、宿主桥（`LxHttpBridge`、`LxJsUtils`）、插件管理（`LxPluginManager`：导入/排序/屏蔽/取链/取词/取封面）、QRC 解码器（`QrcCodec`）；`PlayUrlProbe` 负责取链后的可播性探测；`store/OnlineStore` 持久化插件清单与脚本正文
   - `player/` — `PlayerManager`、`PlayerService`（Media3 MediaSessionService）
   - `download/` — 离线下载：`DownloadTransfer`（OkHttp 流式 + Range 断点续传）、`DownloadService`
@@ -105,7 +108,9 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   - `repository/` — `XxxRepositoryImpl`（`@Singleton`，`@Inject constructor`）
   - `mapper/` — Entity ↔ Domain Model 映射（`Mappers.kt`）
   - `store/` — DataStore 封装（`ApiKeyStore`、`AiInfoCacheStore`、`QQMusicSessionStore`）
-  - `cache/` — 缓存上限的检查与淘汰（`CacheJanitor`：超上限按占用从大到小**整目录**清空，由 `SonicApplication` 启动时跑一次、之后每小时一次）
+  - `cache/` — 缓存上限的检查与淘汰（`CacheJanitor`：超上限按占用从大到小**整目录**清空，由 `SonicApplication` 启动时跑一次、之后每小时一次）；
+    广场的文件缓存 `PlaylistSquareCache`（`filesDir/playlist_square/` 一 key 一 JSON，`.tmp` + 原子 rename，
+    TTL 30 分钟，坏文件按未命中处理 —— 见 `docs/adr/0002-playlist-square-file-cache.md`）
   - `di/` — Hilt 模块（`RepositoryModule` 用 `@Binds`，`DatabaseModule`/`PlayerModule`/`AiModule` 用 `@Provides`）
 - **presentation** (`com.cycling.presentation` + `com.cycling.core.ui`)：依赖 `:domain`，含 Compose UI。
   - `presentation/<feature>/` — 每个功能一个包，内含 `XxxContract.kt`（UiState/Intent/Effect）、`XxxViewModel.kt`、`XxxScreen.kt`
@@ -116,6 +121,9 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   - `presentation/download/` — 下载管理页（`DownloadScreen`）+ 全局下载入口 `DownloadRequestProvider`
     （`LocalDownloadRequester`，歌曲菜单读它；音质弹层挂在导航壳根部，不随页面销毁）
   - `presentation/navigation/` — `Screen`/`LibraryDestination`/`SettingsDestination`（`sealed interface : NavKey`）、`AppNavGraph`、`Navigator`
+  - `presentation/square/` — 歌单广场（QQ 音乐推荐歌单 + 榜单）：广场页（分类切换、网格、下拉刷新）
+    与详情页（复用 `components/CollectionDetailScreen`，只支持单曲点播，没有「播放全部」——
+    队列还撑不住未解析的在线曲目，见 `docs/adr/0003-defer-play-all-until-queue-resolves-online.md`）。入口在「我的音乐 → 在线歌单」
   - `presentation/lyrics/` — 卡拉OK 歌词 UI（`components/`、`utils/`）
   - `core/ui/theme/` — Material 3 Expressive 主题系统：`Theme.kt`（`SonicTheme`）、`Color.kt`、`Hct.kt`、`TonalPalette.kt`、`Typography.kt`、`Shape.kt`、`MotionTiming.kt`、`Spacing.kt`、`ArtColorExtractor.kt`（`androidx.palette` 取封面颜色）、`CoverArtworkLoader.kt`（封面位图读取：MediaStore 缩略图 → 图片流 → 内嵌封面）、`SonColorField.kt`（静态色面）、`SonDynamicBackdrop.kt`（播放页 / 歌词页的动态色面）
   - `core/ui/components/` — 仅放 Material 未提供的组合组件（当前只有 `MediaCards.kt`：`M3Artwork`、`M3MediaCard`、`M3ArtistCard`）。Material 已提供的组件一律直接用 `androidx.compose.material3`，不要再包一层

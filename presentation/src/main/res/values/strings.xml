@@ -949,4 +949,30 @@
     <string name="qq_account_phone_instruction">验证码会发送到该手机号，目前仅支持中国大陆号码。收不到码说明账号需要先做网页安全验证，请改用扫码登录。</string>
     <string name="qq_account_retry">重新获取二维码</string>
     <string name="qq_account_error_generic">未知错误</string>
+
+    <!-- 歌单广场 -->
+    <string name="square_entry">歌单广场</string>
+    <string name="square_section_online">在线歌单</string>
+    <string name="square_title">歌单广场</string>
+    <string name="square_back_desc">返回</string>
+    <string name="square_load_failed">广场加载失败</string>
+    <string name="square_refresh_failed">刷新失败，先看缓存的内容</string>
+    <string name="square_error_hint">检查网络后重试；上次的内容没能缓存下来</string>
+    <string name="square_retry">重试</string>
+    <string name="square_empty_title">暂时没有内容</string>
+    <string name="square_empty_subtitle">稍后下拉刷新看看，平台这会儿没推新歌单</string>
+    <string name="square_play_count">%1$s 次播放</string>
+    <string name="square_chart_daily">日榜</string>
+    <string name="square_chart_weekly">周榜</string>
+
+    <!-- 歌单广场 · 详情 -->
+    <string name="square_detail_unknown">歌单广场</string>
+    <string name="square_detail_back_desc">返回</string>
+    <string name="square_detail_song_count">%d 首歌曲</string>
+    <string name="square_detail_load_failed">详情加载失败</string>
+    <string name="square_detail_empty">这张歌单没有可播放的曲目</string>
+    <string name="square_detail_import">导入到本地歌单</string>
+    <string name="square_detail_importing">正在导入 %1$d / %2$d 首</string>
+    <string name="square_detail_import_failed">导入失败，检查网络后重试</string>
+    <string name="square_detail_import_unavailable">这张歌单读不到，可能是私密歌单或已被删除</string>
 </resources>

@@ -102,6 +102,8 @@ fun MyMusicScreen(
     /** 听歌足迹：统计与排行榜。两者都是 pushed 页面，由外壳负责导航。 */
     onNavigateToStats: () -> Unit = {},
     onNavigateToLeaderboard: () -> Unit = {},
+    /** 歌单广场：QQ 音乐的推荐歌单与榜单，只逛不写库。 */
+    onNavigateToSquare: () -> Unit = {},
     bottomPadding: Dp = 0.dp,
     /** 队列与详情动作，由外壳接线；收藏页每首歌的菜单因此也有「下一首播放 / 加入队列」。 */
     queueActions: SongQueueActions? = null,
@@ -222,6 +224,7 @@ fun MyMusicScreen(
                 onFavoriteSongsClick = { viewModel.handleIntent(MyMusicIntent.FavoriteSongsClick) },
                 onStatsClick = onNavigateToStats,
                 onLeaderboardClick = onNavigateToLeaderboard,
+                onSquareClick = onNavigateToSquare,
                 onPlaylistClick = { viewModel.handleIntent(MyMusicIntent.PlaylistClick(it)) },
                 onRename = { viewModel.handleIntent(MyMusicIntent.ShowRenameDialog(it)) },
                 onDelete = { viewModel.handleIntent(MyMusicIntent.DeletePlaylist(it)) },
@@ -408,6 +411,7 @@ private fun PlaylistsContent(
     onFavoriteSongsClick: () -> Unit,
     onStatsClick: () -> Unit,
     onLeaderboardClick: () -> Unit,
+    onSquareClick: () -> Unit,
     onPlaylistClick: (Playlist) -> Unit,
     onRename: (Playlist) -> Unit,
     onDelete: (Playlist) -> Unit,
@@ -455,6 +459,17 @@ private fun PlaylistsContent(
                 )
                 AppleSeparator(leadingInset = 58.dp)
             }
+        }
+
+        // ── 在线歌单：广场与导入是同一个概念，放在同一块里 ──
+        item {
+            AppleSectionHeader(title = stringResource(R.string.square_section_online))
+            AppleMenuRow(
+                icon = SymbolIconName.QueueMusic,
+                label = stringResource(R.string.square_entry),
+                onClick = onSquareClick
+            )
+            AppleSeparator(leadingInset = 58.dp)
         }
 
         item {

@@ -18,6 +18,7 @@ import com.cycling.data.repository.MetadataScraperRepositoryImpl
 import com.cycling.data.repository.MusicScannerRepositoryImpl
 import com.cycling.data.repository.OnlinePlaylistRepositoryImpl
 import com.cycling.data.repository.PlaylistRepositoryImpl
+import com.cycling.data.repository.PlaylistSquareRepositoryImpl
 import com.cycling.data.repository.RecordingFilterRepositoryImpl
 import com.cycling.data.repository.SearchHistoryRepositoryImpl
 import com.cycling.data.repository.SettingsRepositoryImpl
@@ -41,6 +42,7 @@ import com.cycling.domain.repository.MetadataScraperRepository
 import com.cycling.domain.repository.MusicScannerRepository
 import com.cycling.domain.online.OnlinePlaylistRepository
 import com.cycling.domain.repository.PlaylistRepository
+import com.cycling.domain.repository.PlaylistSquareRepository
 import com.cycling.domain.repository.RecordingFilterRepository
 import com.cycling.domain.repository.SearchHistoryRepository
 import com.cycling.domain.repository.SettingsRepository
@@ -209,4 +211,10 @@ abstract class RepositoryModule {
     abstract fun bindQQMusicAccountRepository(
         qqMusicAccountRepositoryImpl: QQMusicAccountRepositoryImpl
     ): QQMusicAccountRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindPlaylistSquareRepository(
+        playlistSquareRepositoryImpl: PlaylistSquareRepositoryImpl
+    ): PlaylistSquareRepository
 }
