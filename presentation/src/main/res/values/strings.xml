@@ -73,6 +73,10 @@
     <string name="player_removed_from_favorites">已从喜欢移除</string>
     <string name="player_lyrics_refreshed">歌词已更新</string>
     <string name="player_lyrics_refreshed_word_by_word">已更新为逐字歌词</string>
+    <string name="player_lyrics_align_done">已生成本机逐字时间轴</string>
+    <string name="player_lyrics_align_failed">这些歌词没能对齐，仍按行高亮</string>
+    <string name="player_lyrics_align_local_only">只有本地文件能跑本机对齐</string>
+    <string name="player_lyrics_align_no_model">还没装对齐模型</string>
 
     <!-- Playlist Detail -->
     <string name="playlist_detail_unknown">未知播放列表</string>
@@ -325,6 +329,14 @@
     <string name="settings_exclude_recordings_subtitle">扫描时跳过通话录音、录音笔等非音乐音频</string>
     <string name="settings_library_stats">音乐库统计</string>
     <string name="settings_section_playback">播放</string>
+    <string name="settings_section_appearance">外观</string>
+    <string name="settings_wallpaper_tint">动态壁纸染色</string>
+    <string name="settings_wallpaper_tint_subtitle">配色由系统壁纸推导，换壁纸就换主题</string>
+    <string name="settings_wallpaper_material">Salt UI 材质</string>
+    <string name="settings_wallpaper_material_subtitle">模糊壁纸铺底，页面底色转半透明</string>
+    <string name="settings_float_output">浮点比特解码</string>
+    <string name="settings_float_output_subtitle">32 位浮点解码与处理；重启应用后生效</string>
+    <string name="settings_float_output_saved">已保存，重启应用后生效</string>
     <string name="settings_playback_speed">播放速度</string>
     <string name="settings_skip_silence">跳过静音</string>
     <string name="settings_skip_silence_subtitle">自动跳过曲目里的静音片段</string>
@@ -589,7 +601,10 @@
 
     <!-- Bottom Navigation -->
     <string name="nav_home">首页</string>
+    <string name="nav_square">广场</string>
+    <string name="nav_discover">发现</string>
     <string name="nav_library">音乐库</string>
+    <string name="nav_settings">设置</string>
 
     <!-- AI Info -->
     <string name="ai_title">AI 解读</string>
@@ -833,6 +848,9 @@
     <!-- 歌词界面 -->
     <string name="lyrics_settings_title">歌词界面</string>
     <string name="lyrics_settings_desc">歌词界面设置</string>
+    <string name="lyrics_align_desc">生成逐字歌词（本机模型）</string>
+    <string name="lyrics_align_running">正在对齐 %1$d%%</string>
+    <string name="lyrics_align_unavailable">逐字对齐：未安装模型</string>
     <string name="lyrics_settings_text_size">歌词字号</string>
     <string name="lyrics_settings_text_size_value">%1$d sp</string>
     <string name="lyrics_settings_text_size_subtitle">只影响歌词页，不改动其他界面</string>

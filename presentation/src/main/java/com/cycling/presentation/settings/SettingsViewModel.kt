@@ -74,6 +74,12 @@ data class SettingsUiState(
     val lyricsProviderOrder: List<LyricsProvider> = DEFAULT_LYRICS_PROVIDER_ORDER,
     val playbackSpeed: Float = DEFAULT_PLAYBACK_SPEED,
     val skipSilence: Boolean = false,
+    /** 32 位浮点输出（Salt 的「浮点比特解码」）；改动要重启应用才进 AudioSink。 */
+    val floatOutputEnabled: Boolean = false,
+    /** 主题配色是否由壁纸推导。 */
+    val wallpaperTintEnabled: Boolean = false,
+    /** 壁纸材质：模糊壁纸铺底 + 半透明页面底色。 */
+    val wallpaperMaterialEnabled: Boolean = false,
     /** 扫描时是否把录音 / 通话录音踢出曲库。 */
     val excludeRecordings: Boolean = true,
     val replayGainEnabled: Boolean = false,
@@ -124,6 +130,9 @@ sealed interface SettingsIntent {
     data class MoveLyricsProvider(val provider: LyricsProvider, val offset: Int) : SettingsIntent
     data class SetPlaybackSpeed(val speed: Float) : SettingsIntent
     data class SetSkipSilence(val enabled: Boolean) : SettingsIntent
+    data class SetFloatOutputEnabled(val enabled: Boolean) : SettingsIntent
+    data class SetWallpaperTint(val enabled: Boolean) : SettingsIntent
+    data class SetWallpaperMaterial(val enabled: Boolean) : SettingsIntent
     data class SetReplayGainEnabled(val enabled: Boolean) : SettingsIntent
     data class SetAudioFadeDuration(val durationMs: Long) : SettingsIntent
     data class SetRememberPlaybackPosition(val enabled: Boolean) : SettingsIntent
@@ -212,6 +221,13 @@ class SettingsViewModel @Inject constructor(
             is SettingsIntent.MoveLyricsProvider -> moveLyricsProvider(intent.provider, intent.offset)
             is SettingsIntent.SetPlaybackSpeed -> setPlaybackSpeed(intent.speed)
             is SettingsIntent.SetSkipSilence -> setSkipSilence(intent.enabled)
+            is SettingsIntent.SetFloatOutputEnabled -> setFloatOutputEnabled(intent.enabled)
+            is SettingsIntent.SetWallpaperTint -> viewModelScope.launch {
+                settingsRepository.setWallpaperTintEnabled(intent.enabled)
+            }
+            is SettingsIntent.SetWallpaperMaterial -> viewModelScope.launch {
+                settingsRepository.setWallpaperMaterialEnabled(intent.enabled)
+            }
             is SettingsIntent.SetExcludeRecordings -> setExcludeRecordings(intent.enabled)
             is SettingsIntent.SetReplayGainEnabled -> setReplayGainEnabled(intent.enabled)
             is SettingsIntent.SetAudioFadeDuration -> setAudioFadeDuration(intent.durationMs)
@@ -318,6 +334,9 @@ class SettingsViewModel @Inject constructor(
         settingsRepository.skipSilence
             .onEach { enabled -> _uiState.update { it.copy(skipSilence = enabled) } }
             .launchIn(viewModelScope)
+        settingsRepository.floatOutputEnabled
+            .onEach { enabled -> _uiState.update { it.copy(floatOutputEnabled = enabled) } }
+            .launchIn(viewModelScope)
         settingsRepository.replayGainEnabled
             .onEach { enabled -> _uiState.update { it.copy(replayGainEnabled = enabled) } }
             .launchIn(viewModelScope)
@@ -358,6 +377,17 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setSkipSilence(enabled) }
     }
 
+    /**
+     * 浮点输出只能在建 AudioSink 时生效（ExoPlayer 没有运行时换 sink 的入口），所以这里写完
+     * 只提示「重启应用后生效」，不去假装它立刻起作用。
+     */
+    private fun setFloatOutputEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            settingsRepository.setFloatOutputEnabled(enabled)
+            _uiEffect.emit(SettingsEffect.ShowToast(R.string.settings_float_output_saved))
+        }
+    }
+
     private fun setReplayGainEnabled(enabled: Boolean) {
         viewModelScope.launch { settingsRepository.setReplayGainEnabled(enabled) }
     }
@@ -378,13 +408,19 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { settingsRepository.setAutoContinueEnabled(enabled) }
     }
 
-    /** 封面小金标：设置页里唯一的外观项（歌词排版已经挪到歌词页自己的面板）。 */
+    /** 封面小金标 + 壁纸染色 / 材质：设置页里的外观项。 */
     private fun observeAppearanceSettings() {
         settingsRepository.hiResBadge
             .onEach { badge -> _uiState.update { it.copy(hiResBadge = badge) } }
             .launchIn(viewModelScope)
         settingsRepository.hiResBadgeCustomUri
             .onEach { uri -> _uiState.update { it.copy(hiResBadgeCustomUri = uri) } }
+            .launchIn(viewModelScope)
+        settingsRepository.wallpaperTintEnabled
+            .onEach { enabled -> _uiState.update { it.copy(wallpaperTintEnabled = enabled) } }
+            .launchIn(viewModelScope)
+        settingsRepository.wallpaperMaterialEnabled
+            .onEach { enabled -> _uiState.update { it.copy(wallpaperMaterialEnabled = enabled) } }
             .launchIn(viewModelScope)
     }
 

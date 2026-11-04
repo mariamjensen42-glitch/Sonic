@@ -91,7 +91,7 @@ fun AppleSearchField(
             Box(
                 modifier = Modifier
                     .size(18.dp)
-                    .applePress(onClear),
+                    .applePress(onClick = onClear),
                 contentAlignment = Alignment.Center
             ) {
                 M3SymbolIcon(

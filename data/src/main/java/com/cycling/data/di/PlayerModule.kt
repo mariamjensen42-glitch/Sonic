@@ -23,6 +23,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import javax.inject.Singleton
+import com.cycling.data.player.audio.AudioOutputConfig
 import com.cycling.data.player.audio.BeatAnalyzerProcessor
 import com.cycling.data.player.audio.SoftwareEqualizerProcessor
 import com.cycling.data.player.audio.SonicRenderersFactory
@@ -53,7 +54,8 @@ abstract class PlayerModule {
         fun provideExoPlayer(
             @ApplicationContext context: Context,
             equalizerProcessor: SoftwareEqualizerProcessor,
-            beatAnalyzerProcessor: BeatAnalyzerProcessor
+            beatAnalyzerProcessor: BeatAnalyzerProcessor,
+            audioOutputConfig: AudioOutputConfig
         ): ExoPlayer {
             // The session id is generated and pinned up front rather than read back later:
             // `ExoPlayer.audioSessionId` stays AUDIO_SESSION_ID_UNSET until the first audio sink
@@ -61,13 +63,21 @@ abstract class PlayerModule {
             val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val sessionId = audioManager.generateAudioSessionId()
 
+            // 浮点输出偏好只有建 sink 时读得到（ExoPlayer 没有运行时换 AudioSink 的入口），
+            // 所以这里等 Application 灌好的那一份值；等不到按关闭处理，见 AudioOutputConfig。
+            audioOutputConfig.awaitSeeded()
+
             val dataSourceFactory = DefaultDataSource.Factory(context)
             return ExoPlayer.Builder(context)
                 .setAudioAttributes(AudioAttributes.DEFAULT, /* handleAudioFocus = */ true)
                 .setHandleAudioBecomingNoisy(true)
                 .setMediaSourceFactory(DefaultMediaSourceFactory(dataSourceFactory))
                 .setRenderersFactory(
-                    SonicRenderersFactory(context, arrayOf(equalizerProcessor, beatAnalyzerProcessor))
+                    SonicRenderersFactory(
+                        context = context,
+                        audioProcessors = arrayOf(equalizerProcessor, beatAnalyzerProcessor),
+                        floatOutput = { audioOutputConfig.floatOutputEnabled }
+                    )
                 )
                 .build()
                 .apply { setAudioSessionId(sessionId) }

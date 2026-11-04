@@ -14,18 +14,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -36,7 +30,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -93,7 +86,7 @@ fun LyricsScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppleTheme.colors.background)
+            .background(AppleTheme.colors.pageBackground)
             .sonDynamicBackdrop(playing = uiState.isPlaying, dim = LyricsBackdropDim)
             .statusBarsPadding()
     ) {
@@ -159,6 +152,31 @@ fun LyricsScreen(
                         lyricsSourceLabel(uiState.lyricsSource)
                     )
                 )
+                // 本机逐字对齐：装模型才出现；已经是逐字歌词就没什么可做的，只留进度。
+                val lyricsAreWordByWord = uiState.lyrics?.isWordByWord == true
+                if (uiState.lyricsAlignmentAvailable && !lyricsAreWordByWord) {
+                    if (uiState.isAligningLyrics) {
+                        AppleSheetRow(
+                            title = stringResource(
+                                R.string.lyrics_align_running,
+                                (uiState.lyricsAlignmentProgress * 100).toInt()
+                            )
+                        )
+                    } else {
+                        SheetAction(
+                            icon = SymbolIconName.AutoAwesome,
+                            title = stringResource(R.string.lyrics_align_desc)
+                        ) {
+                            onIntent(PlayerIntent.AlignLyrics)
+                        }
+                    }
+                } else if (!uiState.lyricsAlignmentAvailable && !lyricsAreWordByWord && uiState.hasLyrics) {
+                    // 没装模型时把该放的目录直接写出来 —— 否则这个功能对用户就是「不存在」。
+                    AppleSheetRow(
+                        title = stringResource(R.string.lyrics_align_unavailable),
+                        subtitle = uiState.lyricsAlignmentModelDir.ifBlank { null }
+                    )
+                }
                 // 手写歌词排在 resolveLyrics 最前面，换不掉，这一档不给「重新获取」。
                 if (uiState.lyricsSource != LyricsSource.USER) {
                     SheetAction(

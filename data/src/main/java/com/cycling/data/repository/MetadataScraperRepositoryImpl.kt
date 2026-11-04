@@ -80,15 +80,14 @@ class MetadataScraperRepositoryImpl @Inject constructor(
     }
 
     /**
-     * 把占位值抹掉再拿去搜。
+     * 把占位值和「抄自文件名的标题」整理成可检索的样子。
      *
-     * 各平台的封面/元数据提供者拼关键词的方式都是 `"艺术家 标题"`，艺术家是 `<unknown>` 时
-     * 关键词会变成 `<unknown> 稻香` —— 一条都搜不到。空串会被 `trim()` 吃掉，正好退化成按标题搜。
+     * 各平台的元数据提供者拼关键词的方式都是 `"艺术家 标题"`：艺术家是 `<unknown>` 时关键词会变成
+     * `<unknown> 稻香`，标题是 `周杰伦 - 稻香` 时又会变成 `周杰伦 周杰伦 - 稻香` —— 两种都是一条都
+     * 搜不到。派生规则（含「只在缺失时才用文件名里的艺术家」）在 [ScrapeMatch.searchSong] 里，
+     * 这里只负责调用。
      */
-    private fun Song.forScrapeSearch(): Song = copy(
-        artist = if (ScrapeMatch.isMissingArtist(this)) "" else artist,
-        album = if (ScrapeMatch.isMissingAlbum(this)) "" else album
-    )
+    private fun Song.forScrapeSearch(): Song = ScrapeMatch.searchSong(this)
 
     override suspend fun apply(song: Song, candidate: CoverCandidate): ScrapeOutcome {
         val title = candidate.title.cleaned()

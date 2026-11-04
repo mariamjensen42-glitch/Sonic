@@ -19,23 +19,15 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Button
-import androidx.compose.material3.DropdownMenuGroup
-import androidx.compose.material3.DropdownMenuPopup
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
-import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SelectableDropdownMenuItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,15 +36,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cycling.core.ui.apple.appleBottomBarClearance
+import com.cycling.core.ui.apple.AppleCompactBar
+import com.cycling.core.ui.apple.AppleGlassCircleButton
 import com.cycling.core.ui.apple.AppleTheme
-import com.cycling.core.ui.apple.AppleTopBar
 import com.cycling.core.ui.components.M3SymbolIcon
 import com.cycling.core.ui.components.SymbolIconName
 import com.cycling.core.ui.theme.SonLayout
@@ -64,6 +56,7 @@ import com.cycling.presentation.R
 import com.cycling.presentation.components.MenuItem
 import com.cycling.presentation.components.PlaylistPickerDialog
 import com.cycling.presentation.components.SonEmptyState
+import com.cycling.presentation.components.SortMenu
 import com.cycling.presentation.components.SonLoadingState
 import com.cycling.presentation.components.SongListItem
 import com.cycling.presentation.components.SongQueueActions
@@ -135,9 +128,9 @@ fun SongsScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = AppleTheme.colors.background,
+        containerColor = AppleTheme.colors.pageBackground,
         topBar = {
-            AppleTopBar(
+            AppleCompactBar(
                 title = if (uiState.selectionMode) {
                     stringResource(R.string.songs_selected_count, uiState.selectedSongIds.size)
                 } else {
@@ -155,76 +148,44 @@ fun SongsScreen(
                     if (uiState.selectionMode) {
                         val allSelected = sortedSongs.isNotEmpty() &&
                         uiState.selectedSongIds.size == sortedSongs.size
-                        IconButton(
+                        AppleGlassCircleButton(
+                            elevated = true,
+                            icon = SymbolIconName.SelectAll,
+                            contentDescription = if (allSelected) {
+                                stringResource(R.string.songs_clear_selection_desc)
+                            } else {
+                                stringResource(R.string.songs_select_all_desc)
+                            },
                             onClick = {
                                 viewModel.handleIntent(
                                     if (allSelected) SongsIntent.ClearSelection else SongsIntent.SelectAll
                                 )
-                        }
-                    ) {
-                    M3SymbolIcon(
-                        name = SymbolIconName.SelectAll,
-                        filled = true,
-                        contentDescription = if (allSelected) {
-                            stringResource(R.string.songs_clear_selection_desc)
-                        } else {
-                        stringResource(R.string.songs_select_all_desc)
-                    }
-                    )
-                    }
-                    } else {
-                    IconButton(
-                        onClick = { viewModel.handleIntent(SongsIntent.EnterSelectionMode) }
-                    ) {
-                    M3SymbolIcon(
-                        name = SymbolIconName.Checklist,
-                        filled = true,
-                        contentDescription = stringResource(R.string.songs_select_desc)
-                    )
-                    }
-                    Box {
-                        IconButton(onClick = { showSortMenu = true }) {
-                            M3SymbolIcon(
-                                name = SymbolIconName.Sort,
-                                filled = true,
-                                contentDescription = stringResource(R.string.songs_sort_desc)
-                            )
-                    }
-                    DropdownMenuPopup(
-                        expanded = showSortMenu,
-                        onDismissRequest = { showSortMenu = false }
-                    ) {
-                    // Expressive 分组菜单：选中项自带实底与形变，末尾补一个勾。
-                    DropdownMenuGroup(shapes = MenuDefaults.groupShape(0, 1)) {
-                        val orders = SortOrder.entries
-                        orders.forEachIndexed { index, sortOrder ->
-                            val selected = uiState.sortOrder == sortOrder
-                            SelectableDropdownMenuItem(
-                                selected = selected,
-                                onClick = {
-                                    viewModel.handleIntent(
-                                        SongsIntent.ChangeSortOrder(sortOrder)
-                                    )
-                                showSortMenu = false
                             },
-                        text = { Text(text = getSortOrderName(sortOrder)) },
-                        shapes = MenuDefaults.itemShape(index, orders.size),
-                        trailingContent = if (selected) {
-                            {
-                                M3SymbolIcon(
-                                    name = SymbolIconName.Check,
-                                    contentDescription = null,
-                                    filled = true,
-                                    size = MenuDefaults.TrailingIconSize
-                                )
-                        }
+                            tint = AppleTheme.colors.key
+                        )
                     } else {
-                    null
-                    }
+                    AppleGlassCircleButton(
+                        elevated = true,
+                        icon = SymbolIconName.Checklist,
+                        contentDescription = stringResource(R.string.songs_select_desc),
+                        onClick = { viewModel.handleIntent(SongsIntent.EnterSelectionMode) },
+                        tint = AppleTheme.colors.key
                     )
-                    }
-                    }
-                    }
+                    Box {
+                        AppleGlassCircleButton(
+                            elevated = true,
+                            icon = SymbolIconName.Sort,
+                            contentDescription = stringResource(R.string.songs_sort_desc),
+                            onClick = { showSortMenu = true }
+                        )
+                        SortMenu(
+                            expanded = showSortMenu,
+                            orders = SortOrder.entries,
+                            selected = uiState.sortOrder,
+                            label = { getSortOrderName(it) },
+                            onSelect = { viewModel.handleIntent(SongsIntent.ChangeSortOrder(it)) },
+                            onDismiss = { showSortMenu = false }
+                        )
                     }
                     }
                 }

@@ -33,7 +33,7 @@ Be respectful and inclusive. We welcome contributions from everyone.
 - Android Studio Hedgehog (2023.1.1) or later
 - JDK 17
 - Android SDK with API 37 (compileSdk 37, targetSdk 36)
-- Kotlin 2.3.0
+- Kotlin 2.4.10
 
 ### Building the Project
 

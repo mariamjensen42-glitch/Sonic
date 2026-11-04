@@ -12,18 +12,11 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MediumFlexibleTopAppBar
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -32,7 +25,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cycling.core.ui.apple.appleBottomBarClearance
 import com.cycling.core.ui.apple.AppleTheme
 import com.cycling.core.ui.apple.AppleTopBar
-import com.cycling.core.ui.components.M3SymbolIcon
 import com.cycling.core.ui.components.SymbolIconName
 import com.cycling.core.ui.components.M3ArtistCard
 import com.cycling.core.ui.theme.SonLayout
@@ -62,7 +54,7 @@ fun ArtistsScreen(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = AppleTheme.colors.background,
+        containerColor = AppleTheme.colors.pageBackground,
         topBar = {
             AppleTopBar(
                 title = stringResource(R.string.artists_title),

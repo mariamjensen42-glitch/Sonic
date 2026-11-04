@@ -2,36 +2,16 @@
 
 package com.cycling.presentation.songdetail
 
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.cycling.core.ui.apple.AppleDims
 import com.cycling.core.ui.apple.AppleSheet
 import com.cycling.core.ui.apple.AppleSheetRow
 import com.cycling.core.ui.apple.AppleSheetTitle
-import com.cycling.core.ui.apple.AppleTheme
-import com.cycling.core.ui.apple.AppleType
-import com.cycling.core.ui.components.M3Artwork
-import com.cycling.core.ui.components.M3SymbolIcon
 import com.cycling.core.ui.components.SymbolIconName
 import com.cycling.domain.model.CoverCandidate
 import com.cycling.presentation.R
@@ -60,82 +40,25 @@ internal fun MetadataCandidatesSheet(
         )
 
         Row(modifier = Modifier.padding(horizontal = 8.dp)) {
-            SheetSearchAction(
+            SheetTextAction(
                 label = stringResource(R.string.song_detail_cover_search),
+                icon = SymbolIconName.Refresh,
                 onClick = onRetry
             )
         }
 
         when {
-            isLoading -> Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                LoadingIndicator()
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.song_detail_metadata_online_searching),
-                    style = AppleType.footnote,
-                    color = AppleTheme.colors.secondaryLabel
-                )
-            }
+            isLoading -> SheetStatus(stringResource(R.string.song_detail_metadata_online_searching))
 
-            candidates.isEmpty() -> Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.song_detail_metadata_online_empty),
-                    style = AppleType.body,
-                    color = AppleTheme.colors.secondaryLabel,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.song_detail_metadata_online_empty_hint),
-                    style = AppleType.footnote,
-                    color = AppleTheme.colors.secondaryLabel,
-                    textAlign = TextAlign.Center
-                )
-            }
+            candidates.isEmpty() -> SheetEmptyState(
+                message = stringResource(R.string.song_detail_metadata_online_empty),
+                hint = stringResource(R.string.song_detail_metadata_online_empty_hint)
+            )
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 460.dp)
-            ) {
-                items(candidates, key = { it.id }) { candidate ->
-                    MetadataCandidateItem(
-                        candidate = candidate,
-                        onClick = { onSelect(candidate.id) }
-                    )
-                }
+            else -> CandidateList(candidates, onSelect) { candidate, onClick ->
+                MetadataCandidateItem(candidate = candidate, onClick = onClick)
             }
         }
-    }
-}
-
-@Composable
-private fun SheetSearchAction(label: String, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .clickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        M3SymbolIcon(
-            name = SymbolIconName.Refresh,
-            contentDescription = null,
-            filled = true,
-            tint = AppleTheme.colors.key,
-            modifier = Modifier.size(18.dp)
-        )
-        Spacer(modifier = Modifier.size(4.dp))
-        Text(text = label, style = AppleType.body, color = AppleTheme.colors.key)
     }
 }
 
@@ -157,23 +80,8 @@ private fun MetadataCandidateItem(
             }
         },
         onClick = onClick,
-        leading = {
-            M3Artwork(
-                artwork = candidate.imageUrl,
-                placeholderIcon = SymbolIconName.Album,
-                shape = RoundedCornerShape(AppleDims.cornerS),
-                modifier = Modifier.size(48.dp)
-            )
-        },
-        trailing = {
-            if (candidate.isBestMatch) {
-                Text(
-                    text = stringResource(R.string.song_detail_cover_best_match),
-                    style = AppleType.caption1Emphasized,
-                    color = AppleTheme.colors.key
-                )
-            }
-        }
+        leading = { CandidateArtwork(candidate) },
+        trailing = { CandidateBestMatchTrailing(candidate) }
     )
 }
 

@@ -11,6 +11,8 @@ import kotlinx.serialization.Serializable
  */
 @Serializable
 internal data class LrclibTrackDto(
+    /** 服务端行 id；`/api/get` 与 `/api/search` 都带，用于同一个录音的多行去重。 */
+    val id: Long? = null,
     @SerialName("trackName") val trackName: String = "",
     @SerialName("artistName") val artistName: String = "",
     @SerialName("albumName") val albumName: String = "",

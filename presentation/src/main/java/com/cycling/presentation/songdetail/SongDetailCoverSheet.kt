@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.cycling.core.ui.apple.AppleDims
 import com.cycling.core.ui.apple.AppleSheet
@@ -97,47 +96,87 @@ internal fun CoverPickerSheet(
 
             isLoading -> SheetStatus(text = stringResource(R.string.song_detail_cover_searching))
 
-            candidates.isEmpty() -> Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(
-                    text = stringResource(R.string.song_detail_cover_empty),
-                    style = AppleType.body,
-                    color = AppleTheme.colors.secondaryLabel,
-                    textAlign = TextAlign.Center
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.song_detail_cover_empty_hint),
-                    style = AppleType.footnote,
-                    color = AppleTheme.colors.secondaryLabel,
-                    textAlign = TextAlign.Center
-                )
-            }
+            candidates.isEmpty() -> SheetEmptyState(
+                message = stringResource(R.string.song_detail_cover_empty),
+                hint = stringResource(R.string.song_detail_cover_empty_hint)
+            )
 
-            else -> LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(max = 460.dp)
-            ) {
-                items(candidates, key = { it.id }) { candidate ->
-                    CoverCandidateItem(
-                        candidate = candidate,
-                        enabled = !isApplying,
-                        onClick = { onSelectCandidate(candidate.id) }
-                    )
-                }
+            else -> CandidateList(candidates, onSelectCandidate) { candidate, onClick ->
+                CoverCandidateItem(candidate = candidate, enabled = !isApplying, onClick = onClick)
             }
         }
     }
 }
 
+/** 面板空态：主说明 + 一句退路提示，封面 / 元数据两张候选面板共用。 */
+@Composable
+internal fun SheetEmptyState(message: String, hint: String) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = message,
+            style = AppleType.body,
+            color = AppleTheme.colors.secondaryLabel,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = hint,
+            style = AppleType.footnote,
+            color = AppleTheme.colors.secondaryLabel,
+            textAlign = TextAlign.Center
+        )
+    }
+}
+
+/** 候选列表：限定高度 + 按 id 稳定 key，两张面板共用。 */
+@Composable
+internal fun CandidateList(
+    candidates: List<CoverCandidate>,
+    onSelect: (String) -> Unit,
+    row: @Composable (CoverCandidate, () -> Unit) -> Unit
+) {
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 460.dp)
+    ) {
+        items(candidates, key = { it.id }) { candidate ->
+            row(candidate) { onSelect(candidate.id) }
+        }
+    }
+}
+
+/** 候选项的 48dp 缩略图。 */
+@Composable
+internal fun CandidateArtwork(candidate: CoverCandidate) {
+    M3Artwork(
+        artwork = candidate.imageUrl,
+        placeholderIcon = SymbolIconName.Album,
+        shape = RoundedCornerShape(AppleDims.cornerS),
+        modifier = Modifier.size(48.dp)
+    )
+}
+
+/** 「最佳匹配」行尾标签。 */
+@Composable
+internal fun CandidateBestMatchTrailing(candidate: CoverCandidate) {
+    if (candidate.isBestMatch) {
+        Text(
+            text = stringResource(R.string.song_detail_cover_best_match),
+            style = AppleType.caption1Emphasized,
+            color = AppleTheme.colors.key
+        )
+    }
+}
+
 /** 面板里的文字动作，key 色 17sp + 前置图标。 */
 @Composable
-private fun SheetTextAction(
+internal fun SheetTextAction(
     label: String,
     icon: SymbolIconName,
     onClick: () -> Unit
@@ -161,7 +200,7 @@ private fun SheetTextAction(
 }
 
 @Composable
-private fun SheetStatus(text: String) {
+internal fun SheetStatus(text: String) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -188,23 +227,8 @@ private fun CoverCandidateItem(
         title = candidate.album ?: candidate.title.orEmpty(),
         subtitle = candidateSupportingText(candidate),
         onClick = { if (enabled) onClick() },
-        leading = {
-            M3Artwork(
-                artwork = candidate.imageUrl,
-                placeholderIcon = SymbolIconName.Album,
-                shape = RoundedCornerShape(AppleDims.cornerS),
-                modifier = Modifier.size(48.dp)
-            )
-        },
-        trailing = {
-            if (candidate.isBestMatch) {
-                Text(
-                    text = stringResource(R.string.song_detail_cover_best_match),
-                    style = AppleType.caption1Emphasized,
-                    color = AppleTheme.colors.key
-                )
-            }
-        }
+        leading = { CandidateArtwork(candidate) },
+        trailing = { CandidateBestMatchTrailing(candidate) }
     )
 }
 

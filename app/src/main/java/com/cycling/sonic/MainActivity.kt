@@ -29,17 +29,22 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.cycling.core.ui.apple.AppleTheme
+import com.cycling.core.ui.theme.LocalSonMaterialEnabled
 import com.cycling.core.ui.theme.SonLayout
 import com.cycling.core.ui.theme.SonicTheme
+import com.cycling.core.ui.theme.SonWallpaperBackdrop
 import com.cycling.presentation.navigation.AppNavGraph
 import com.cycling.presentation.navigation.AppleBottomNavigationBar
 import com.cycling.presentation.navigation.Navigator
 import com.cycling.presentation.navigation.Screen
+import com.cycling.presentation.navigation.SettingsDestination
 import com.cycling.presentation.navigation.rememberBottomNavTabs
 import com.cycling.presentation.navigation.rememberNavigationState
 import com.cycling.presentation.permissions.MediaLibraryPermission
@@ -55,6 +60,8 @@ import com.cycling.presentation.player.PlayerViewMode
 import com.cycling.presentation.player.PlayerViewModel
 import com.cycling.presentation.player.rememberArtworkBackdrop
 import com.cycling.sonic.viewmodel.MainViewModel
+import com.kyant.backdrop.backdrops.layerBackdrop
+import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -119,13 +126,25 @@ class MainActivity : ComponentActivity() {
                 filePath = playerUiState.currentSong?.path
             )
 
+            // 外观：壁纸染色（配色）与壁纸材质（模糊壁纸铺底）。两者都由设置页写、这里读，
+            // 所以主题在页面之间切换时不会重建。
+            val wallpaperTint by mainViewModel.wallpaperTint.collectAsStateWithLifecycle()
+            val wallpaperMaterial by mainViewModel.wallpaperMaterial.collectAsStateWithLifecycle()
+
             SonicTheme(
                 backdropColors = artworkBackdrop.colors,
-                backdropArtwork = artworkBackdrop.cells
+                backdropArtwork = artworkBackdrop.cells,
+                wallpaperTint = wallpaperTint,
+                wallpaperMaterial = wallpaperMaterial
             ) {
                 val navigationState = rememberNavigationState(
                     startRoute = Screen.Home,
-                    topLevelRoutes = setOf(Screen.Home, Screen.Library)
+                    topLevelRoutes = setOf(
+                        Screen.Home,
+                        Screen.Square,
+                        Screen.Library,
+                        SettingsDestination.Main
+                    )
                 )
 
                 val navigator = remember { Navigator(navigationState) }
@@ -240,19 +259,55 @@ private fun MainScreen(
     // 导航栏与迷你播放器浮在内容之上，内容区自行预留底部留白
     CompositionLocalProvider(LocalPlayerArtworkTransition provides artworkTransition) {
         Box(modifier = Modifier.fillMaxSize()) {
-            AppNavGraph(
-                playerViewModel = playerViewModel,
-                navigator = navigator,
-                navigationState = navigationState,
-                bottomContentPadding = if (miniPlayerVisible) {
-                    SonLayout.miniPlayerClearance
+            val backgroundColor = AppleTheme.colors.pageBackground
+            // 教程第 2 步：先铺一层背景色再画内容 —— 页面之外那片区域（状态栏、壁纸材质层）
+            // 不在录制范围里，不先铺一层，玻璃采样到的是透明像素。
+            //
+            // 开了「Salt UI 材质」时不铺底色：壁纸层就在下面（`SonWallpaperBackdrop` 已挪进
+            // 这个 Box），铺一层 82% 白只会把壁纸洗掉，玻璃就永远采样到一片白 —— 官方 demo
+            // 的观感全靠玻璃背后有彩色壁纸。
+            //
+            // 和教程的另一点差别：lambda 按 key remember 一次。库内部是
+            // `remember(graphicsLayer, onDraw)` —— onDraw 直接当 key，每帧重组都新建 lambda
+            // 会重建整个 LayerBackdrop，`layerCoordinates` 归零的那一帧 `drawBackdrop` 直接
+            // return，玻璃会闪掉（播放页动画期间每帧都重组）。
+            val material = LocalSonMaterialEnabled.current
+            val onDraw: ContentDrawScope.() -> Unit = remember(backgroundColor, material) {
+                if (material) {
+                    {
+                        drawContent()
+                    }
                 } else {
-                    0.dp
-                },
-                onOpenPlayer = { openPlayer() }
-            )
+                    {
+                        drawRect(backgroundColor)
+                        drawContent()
+                    }
+                }
+            }
+            val backdrop = rememberLayerBackdrop(onDraw = onDraw)
+
+            // 只有页面内容进 backdrop：底栏 / 迷你播放器 / 播放页浮层都留在记录范围之外，
+            // 否则玻璃会把自身也拍进去形成递归。
+            Box(modifier = Modifier.fillMaxSize().layerBackdrop(backdrop)) {
+                // 模糊壁纸铺在最底下：页面底色此时是半透明的（见 AppleColors.pageBackground）。
+                // 没开材质时这个调用什么都不画，所以不需要外层再判断一次。
+                SonWallpaperBackdrop()
+
+                AppNavGraph(
+                    playerViewModel = playerViewModel,
+                    navigator = navigator,
+                    navigationState = navigationState,
+                    bottomContentPadding = if (miniPlayerVisible) {
+                        SonLayout.miniPlayerClearance
+                    } else {
+                        0.dp
+                    },
+                    onOpenPlayer = { openPlayer() }
+                )
+            }
 
             AppleBottomNavigationBar(
+                backdrop = backdrop,
                 currentTab = navigationState.topLevelRoute,
                 onTabSelected = { screen -> navigator.navigate(screen) },
                 tabs = rememberBottomNavTabs(),
@@ -260,6 +315,7 @@ private fun MainScreen(
                 miniPlayerVisible = miniPlayerVisible,
                 miniPlayerContent = {
                     MiniPlayer(
+                        backdrop = backdrop,
                         currentSong = currentSong,
                         isPlaying = playerUiState.isPlaying,
                         onPlayPause = { playerViewModel.handleIntent(PlayerIntent.PlayPause) },

@@ -66,6 +66,9 @@ dependencies {
     // 项目 Kotlin 的那一步在根 build.gradle.kts 的 resolutionStrategy 里。
     implementation(libs.quickjs.android)
 
+    // 逐字歌词对齐：ONNX Runtime 在本机跑 wav2vec2-CTC / fa-zh-CIF 模型，音频不出设备。
+    implementation(libs.onnxruntime.android)
+
     // 多格式标签读写（MP3/FLAC/OGG/MP4/WAV/AIFF/WMA/DSF）。字段名走 FieldKey，
     // 不再为每个容器各写一套 reader / writer。
     implementation(libs.jaudiotagger)

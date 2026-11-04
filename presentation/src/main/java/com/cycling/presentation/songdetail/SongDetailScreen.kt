@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -54,7 +53,7 @@ import com.cycling.core.ui.apple.AppleActionButton
 import com.cycling.core.ui.apple.AppleAlert
 import com.cycling.core.ui.apple.AppleCompactBar
 import com.cycling.core.ui.apple.AppleDims
-import com.cycling.core.ui.apple.AppleIconButton
+import com.cycling.core.ui.apple.AppleGlassCircleButton
 import com.cycling.core.ui.apple.AppleSeparator
 import com.cycling.core.ui.apple.AppleTextAction
 import com.cycling.core.ui.apple.AppleTextField
@@ -130,7 +129,7 @@ fun SongDetailScreen(
     }
 
     Scaffold(
-        containerColor = AppleTheme.colors.background,
+        containerColor = AppleTheme.colors.pageBackground,
         topBar = {
             AppleCompactBar(
                 title = if (uiState.isEditMode) {
@@ -151,18 +150,22 @@ fun SongDetailScreen(
                         if (uiState.isSaving) {
                             LoadingIndicator(modifier = Modifier.size(SonSizes.iconMedium))
                         } else {
-                            AppleIconButton(
+                            AppleGlassCircleButton(
+                                elevated = true,
                                 icon = SymbolIconName.Check,
                                 contentDescription = stringResource(R.string.song_detail_save_desc),
                                 onClick = { viewModel.handleIntent(SongDetailIntent.SaveChanges) },
+                                tint = AppleTheme.colors.key,
                                 enabled = uiState.hasChanges
                             )
                         }
                     } else if (uiState.song != null) {
-                        AppleIconButton(
+                        AppleGlassCircleButton(
+                            elevated = true,
                             icon = SymbolIconName.Edit,
                             contentDescription = stringResource(R.string.song_detail_edit_desc),
-                            onClick = { viewModel.handleIntent(SongDetailIntent.EnterEditMode) }
+                            onClick = { viewModel.handleIntent(SongDetailIntent.EnterEditMode) },
+                            tint = AppleTheme.colors.key
                         )
                     }
                 }

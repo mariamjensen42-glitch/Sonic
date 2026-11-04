@@ -6,19 +6,25 @@ junitVersion = "1.1.5"
 espressoCore = "3.5.1"
 lifecycleRuntimeCompose = "2.8.7"
 activityCompose = "1.8.0"
-kotlin = "2.3.0"
+kotlin = "2.4.10"
 composeBom = "2026.09.00"
 # Material 3 Expressive 的完整组件集（形变 LoadingIndicator、波浪进度、可点击 ListItem、
 # 按钮尺寸联动规格）只在 1.5.0-alpha* 提供，BOM 里钉的 1.4.0 没有。
 # 此处的显式版本会覆盖 BOM 对该构件的约束。
 composeMaterial3 = "1.5.0-alpha29"
 
-ksp = "2.3.8"
+# KSP 版本独立于 Kotlin：2.3.13（2026-10-30）才开始适配 Kotlin 2.4.x 的 Analysis API，
+# 见 KSP 2.3.10 release note「so KSP works with Kotlin 2.4.0 defaults」。
+ksp = "2.3.13"
 
 room = "2.7.1"
 palette = "1.0.0"
 
-hilt = "2.59.2"
+# Hilt 2.59.2 的处理器锁 kotlin-metadata-jvm 2.2.20，只能读 metadata ≤ 2.3.0；
+# 本工程 Kotlin 2.4.10 产出 metadata 2.4.0，Hilt 聚合任务会抛
+# 「Provided Metadata instance has version 2.4.0, while maximum supported version is 2.3.0」。
+# 2.60 起随 kotlin-metadata-jvm 2.3.21 支持到 metadata 2.4.0（upstream #5190），2.60.1 修了 2.60 的两个回归。
+hilt = "2.60.1"
 hiltNavigationCompose = "1.2.0"
 media3 = "1.9.0"
 coil = "3.1.0"
@@ -30,12 +36,22 @@ kotlinxCoroutines = "1.8.1"
 jaudiotagger = "3.0.1"
 datastorePreferences = "1.1.1"
 composeMarkdown = "0.5.4"
+# Kyant Backdrop（Liquid Glass 效果，com.kyant.backdrop）。
+# 2.0.1 由 Kotlin 2.4.10 编译，要求本工程 Kotlin 同步升到 2.4.10（见 [versions].kotlin）。
+# 2.0.x 是 KMP 发布，纯 Android 工程直接用 android 构件 backdrop-android，
+# 根模块只有 common metadata；android 变体的 org.jetbrains.compose.* 是空壳转发，
+# 真正的类由本工程 BOM（ui-graphics 1.12.1，已含 BlurEffect）提供。
+backdrop = "2.0.1"
 glance = "1.2.0"
 mockk = "1.13.12"
 # 内嵌 QuickJS（AAR 自带 arm64-v8a / x86_64 的 libquickjs.so）。
 # 在线音源脚本用它在应用内执行用户导入的 JS，和 GZ_Music 2.1.8 内置的同一个引擎
 # （com.dokar.quickjs 包名、QuickJs.create(dispatcher)、AsyncFunctionBinding 均逐一对齐过）。
 quickjs = "1.0.5"
+
+# ONNX Runtime（逐字歌词对齐的本地推理）。AAR 自带各 ABI 的 libonnxruntime.so，
+# 版本与 MeloX-AutoSync 的导出约定对齐（1.31.0 已验证能读同一批 int8 模型）。
+onnxruntime = "1.31.0"
 
 # benchmark（为将来的 macrobenchmark 模块保留的版本声明）
 benchmark = "1.5.0"
@@ -50,6 +66,7 @@ androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "j
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityCompose" }
 androidx-compose-bom = { group = "androidx.compose", name = "compose-bom", version.ref = "composeBom" }
+androidx-compose-foundation = { group = "androidx.compose.foundation", name = "foundation" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
 androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
@@ -110,11 +127,17 @@ kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-
 #compose-markdown
 compose-markdown = { group = "com.github.jeziellago", name = "compose-markdown", version.ref = "composeMarkdown" }
 
+#backdrop（Liquid Glass 效果，com.kyant.backdrop.*；2.0.x 的 Android AAR 在这个构件里）
+backdrop = { module = "io.github.kyant0:backdrop-android", version.ref = "backdrop" }
+
 #jaudiotagger（多格式标签读写，替代 :taglib 与 mp3agic）
 jaudiotagger = { group = "net.jthink", name = "jaudiotagger", version.ref = "jaudiotagger" }
 
 #quickjs（在线音源脚本运行时）
 quickjs-android = { group = "io.github.dokar3", name = "quickjs-kt-android", version.ref = "quickjs" }
+
+#onnxruntime（逐字歌词对齐推理）
+onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 
 
 #timber

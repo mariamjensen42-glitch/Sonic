@@ -81,6 +81,111 @@ class ScrapeMatchTest {
     }
 
     @Test
+    fun `a conflicting artist halves the score even when everything else matches`() {
+        val local = song(title = "晴天", artist = "周杰伦", duration = 269_000)
+        val cover = candidate(title = "晴天", artist = "随便一个翻唱歌手", durationMs = 269_000)
+
+        val score = ScrapeMatch.score(local, cover)
+
+        assertTrue(score.artistConflict)
+        assertTrue(score.total < ScrapeMatch.AUTO_APPLY_THRESHOLD)
+    }
+
+    @Test
+    fun `matching album raises the score but a different one only dents it`() {
+        val local = song(title = "晴天", artist = "周杰伦", album = "叶惠美", duration = 269_000)
+        val otherAlbum = candidate(title = "晴天", artist = "周杰伦", durationMs = 269_000).copy(album = "范特西")
+
+        val score = ScrapeMatch.score(local, otherAlbum)
+
+        assertEquals(0f, score.album!!, 0.001f)
+        // 曲名 / 歌手 / 时长都对，专辑对不上不足以否掉整条结果
+        assertTrue(score.total >= ScrapeMatch.AUTO_APPLY_THRESHOLD)
+    }
+
+    @Test
+    fun `multi-artist tags are matched name by name`() {
+        val local = song(title = "千里之外", artist = "周杰伦/费玉清")
+        val onlyOne = candidate(title = "千里之外", artist = "费玉清")
+
+        assertEquals(1f, ScrapeMatch.score(local, onlyOne).artist!!, 0.001f)
+    }
+
+    @Test
+    fun `the version suffix after a dash still counts as the same title`() {
+        val local = song(title = "晴天 - Live", artist = "周杰伦")
+        val studio = candidate(title = "晴天", artist = "周杰伦")
+
+        assertTrue(ScrapeMatch.score(local, studio).title >= 0.9f)
+    }
+
+    @Test
+    fun `a version-differing title alone does not auto-apply`() {
+        // 曲名只差版本标记、其他维度全都缺时才最危险：没有旁证，靠标题一条信号不该自动写库。
+        val local = song(title = "晴天 - Live", artist = "未知艺术家", album = "未知专辑")
+        val studio = candidate(title = "晴天", artist = null, album = null, durationMs = null)
+
+        assertTrue(ScrapeMatch.score(local, studio).title >= 0.9f)
+        assertTrue(ScrapeMatch.confidence(local, studio) < ScrapeMatch.AUTO_APPLY_THRESHOLD)
+    }
+
+    @Test
+    fun `accented and full-width spellings normalize to the same name`() {
+        assertEquals(ScrapeMatch.normalize("Café"), ScrapeMatch.normalize("Cafe"))
+        assertEquals(ScrapeMatch.normalize("ＡＢＣ"), ScrapeMatch.normalize("ABC"))
+    }
+
+    @Test
+    fun `the source's own best-match flag does not change the score`() {
+        val local = song(title = "稻香", artist = "周杰伦")
+        val plain = candidate(id = "a", title = "稻香", artist = "周杰伦")
+        val flagged = plain.copy(isBestMatch = true)
+
+        assertEquals(ScrapeMatch.confidence(local, plain), ScrapeMatch.confidence(local, flagged), 0.0001f)
+    }
+
+    @Test
+    fun `a file-name title is split into artist and title before searching`() {
+        val local = song(
+            title = "周杰伦 - 稻香",
+            artist = "未知艺术家",
+            album = "未知专辑",
+            path = "/storage/emulated/0/Music/周杰伦 - 稻香.mp3"
+        )
+
+        val search = ScrapeMatch.searchSong(local)
+
+        assertEquals("稻香", search.title)
+        assertEquals("周杰伦", search.artist)
+        assertEquals("", search.album)
+    }
+
+    @Test
+    fun `a real artist tag is never overwritten by the file name`() {
+        val local = song(
+            title = "周杰伦 - 稻香",
+            artist = "周杰伦 (Jay Chou)",
+            path = "/storage/emulated/0/Music/周杰伦 - 稻香.mp3"
+        )
+
+        val search = ScrapeMatch.searchSong(local)
+
+        assertEquals("稻香", search.title)
+        assertEquals("周杰伦 (Jay Chou)", search.artist)
+    }
+
+    @Test
+    fun `a file name without a separator only loses its track number`() {
+        val local = song(
+            title = "01 - 稻香",
+            artist = "周杰伦",
+            path = "/storage/emulated/0/Music/01 - 稻香.mp3"
+        )
+
+        assertEquals("稻香", ScrapeMatch.searchSong(local).title)
+    }
+
+    @Test
     fun `rank prefers the closer title and keeps source order on ties`() {
         val local = song(title = "稻香", artist = "周杰伦", duration = 223_000)
         val wrong = candidate(id = "wrong", title = "稻香 (钢琴版)", artist = "群星")

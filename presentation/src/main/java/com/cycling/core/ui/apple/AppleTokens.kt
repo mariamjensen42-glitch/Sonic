@@ -4,6 +4,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -26,18 +27,47 @@ import com.cycling.presentation.R
 object AppleTheme {
 
     val colors: AppleColors
-        @Composable @ReadOnlyComposable get() = if (isSystemInDarkTheme()) AppleColors.Dark else AppleColors.Light
+        @Composable @ReadOnlyComposable
+        get() = LocalAppleColors.current ?: if (isSystemInDarkTheme()) AppleColors.Dark else AppleColors.Light
 
     val type: AppleType get() = AppleType
 
     val dims: AppleDims get() = AppleDims
 }
 
+/**
+ * 当前生效的 Apple 色板，由 `SonicTheme` 在应用根注入。
+ *
+ * 存在的理由只有一个：**Styles 的 lambda 不是 @Composable**，拿不到
+ * `AppleTheme.colors`，只能通过 CompositionLocal 读令牌（见 [com.cycling.core.ui.apple.AppleStyles]
+ * 的 `StyleScope.appleColors`）。@Composable 侧仍走 [AppleTheme.colors]，两条路径最终是同一份
+ * 色板；没有 Provider 时回落到按系统明暗判断，行为与引入本 local 之前一致。
+ */
+val LocalAppleColors = staticCompositionLocalOf<AppleColors?> { null }
+
+/**
+ * 壁纸材质下的色板：只把页面底色换成半透明，其余令牌一律不动。
+ *
+ * 底下的壁纸层已经在 `WallpaperTint` 里按 surface 预混过（暗色 56% / 亮色 46%），
+ * 所以这里的 alpha 不用压得很高：压到 0.82 时，页面底色仍是画面主导，
+ * 壁纸只从字间与卡片边缘透一点色相出来 —— 再低就该压不住 `secondaryLabel` 这类 60% 的文字了。
+ */
+fun AppleColors.withWallpaperMaterial(alpha: Float = 0.82f): AppleColors =
+    copy(pageBackground = background.copy(alpha = alpha))
+
 /** iOS 语义色板（`label / secondaryLabel / separator / systemBackground` 体系）。 */
 @Immutable
 data class AppleColors(
     /** color/background_color */
     val background: Color,
+    /**
+     * 页面底色。
+     *
+     * 平时与 [background] 同一值；打开「Salt UI 材质」后由 `SonicTheme` 换成半透明版本，
+     * 让底下那层模糊壁纸透上来。**只有整页的容器用它**（Scaffold / 页面根 / 顶栏）——
+     * 弹窗、面板、列表行仍用 [background]，否则壁纸会从对话框里透出来。
+     */
+    val pageBackground: Color = background,
     /** color/background_color_layer1 */
     val backgroundLayer1: Color,
     /** color/secondary_background_color */
@@ -67,14 +97,7 @@ data class AppleColors(
     /** color/apple_material_background —— 毛玻璃材质的实色替身 */
     val material: Color,
     /** color/apple_material_stroke —— 材质描边，0.5dp */
-    val materialStroke: Color,
-    /**
-     * 玻璃材质：iOS `systemChromeMaterial` 的等效色（半透明 + 底噪）。
-     *
-     * Android 版 Apple Music 的底栏是实色（`background_color_layer1`），玻璃是 iOS 的做法；
-     * 这里按 iOS 还原。没有真实背景模糊时 alpha 不能压得太低，否则下层文字会透上来糊成一片。
-     */
-    val glass: Color
+    val materialStroke: Color
 ) {
     companion object {
         /** 数值取自 colors.xml 的 default 配置。 */
@@ -94,8 +117,7 @@ data class AppleColors(
             fill = Color(0x1F767680),
             secondaryFill = Color(0x29787880),
             material = Color(0xFFF5F5F7),
-            materialStroke = Color(0x1A000000),
-            glass = Color(0xD9F2F2F7)
+            materialStroke = Color(0x1A000000)
         )
 
         /** 数值取自 colors.xml 的 night 配置。 */
@@ -115,8 +137,7 @@ data class AppleColors(
             fill = Color(0x3D767680),
             secondaryFill = Color(0x52787880),
             material = Color(0xFF262628),
-            materialStroke = Color(0x33FFFFFF),
-            glass = Color(0xD9262628)
+            materialStroke = Color(0x33FFFFFF)
         )
     }
 }

@@ -102,6 +102,6 @@ internal fun SquareCard.toDestination(): Screen.SquareDetail = when (this) {
         creator = "",
         coverUrl = value.coverUrl,
         trackCount = value.trackCount,
-        updateTip = value.updateTip
+        updateTip = value.updateTip.orEmpty()
     )
 }

@@ -3,6 +3,8 @@
 package com.cycling.presentation.settings
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,30 +30,16 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -83,6 +71,7 @@ import com.cycling.core.ui.apple.AppleTextField
 import com.cycling.core.ui.apple.AppleAlert
 import com.cycling.core.ui.apple.AppleGroupedSection
 import com.cycling.core.ui.apple.AppleIconButton
+import com.cycling.core.ui.apple.AppleGlassCircleButton
 import com.cycling.core.ui.apple.AppleDims
 import com.cycling.core.ui.apple.AppleSearchField
 import com.cycling.core.ui.apple.AppleSettingsSectionTitle
@@ -94,7 +83,6 @@ import com.cycling.core.ui.apple.AppleSheet
 import com.cycling.core.ui.apple.AppleSheetRow
 import com.cycling.core.ui.apple.AppleSheetTitle
 import com.cycling.core.ui.apple.AppleType
-import com.cycling.core.ui.apple.applePress
 import com.cycling.core.ui.apple.AppleTheme
 import com.cycling.core.ui.apple.AppleTopBar
 import com.cycling.core.ui.components.M3SymbolIcon
@@ -125,6 +113,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import kotlin.math.max
+import kotlin.math.roundToInt
 import java.util.Locale
 import com.cycling.presentation.equalizer.EqualizerContent
 
@@ -256,14 +246,22 @@ fun SettingsScreen(
                     SettingsDestination.ONLINE_SOURCES -> stringResource(R.string.settings_online_sources_menu)
                     SettingsDestination.QQ_MUSIC_ACCOUNT -> stringResource(R.string.settings_qq_account_menu)
                 },
-                onNavigateBack = { viewModel.handleIntent(SettingsIntent.NavigateBack) },
+                // 设置本身是一个 tab：根页不该有返回键（那儿没有上一级），
+                // 只有进入子页（扫描 / 排除文件夹 / 在线源 …）才需要。
+                onNavigateBack = if (destination == SettingsDestination.MAIN) {
+                    null
+                } else {
+                    { viewModel.handleIntent(SettingsIntent.NavigateBack) }
+                },
                 backContentDescription = stringResource(R.string.settings_back_desc),
                 actions = {
                     if (destination == SettingsDestination.EXCLUDE_FOLDERS) {
-                        AppleIconButton(
+                        AppleGlassCircleButton(
+                            elevated = true,
                             icon = SymbolIconName.Add,
                             contentDescription = stringResource(R.string.settings_add_folder_desc),
-                            onClick = { folderPickerLauncher.launch(null) }
+                            onClick = { folderPickerLauncher.launch(null) },
+                            tint = AppleTheme.colors.key
                         )
                     }
                 }
@@ -279,6 +277,9 @@ fun SettingsScreen(
                 lyricsProviderOrder = uiState.lyricsProviderOrder,
                 playbackSpeed = uiState.playbackSpeed,
                 skipSilence = uiState.skipSilence,
+                floatOutputEnabled = uiState.floatOutputEnabled,
+                wallpaperTintEnabled = uiState.wallpaperTintEnabled,
+                wallpaperMaterialEnabled = uiState.wallpaperMaterialEnabled,
                 replayGainEnabled = uiState.replayGainEnabled,
                 audioFadeDurationMs = uiState.audioFadeDurationMs,
                 rememberPlaybackPosition = uiState.rememberPlaybackPosition,
@@ -293,6 +294,11 @@ fun SettingsScreen(
                 },
                 onSetPlaybackSpeed = { viewModel.handleIntent(SettingsIntent.SetPlaybackSpeed(it)) },
                 onSetSkipSilence = { viewModel.handleIntent(SettingsIntent.SetSkipSilence(it)) },
+                onSetFloatOutput = { viewModel.handleIntent(SettingsIntent.SetFloatOutputEnabled(it)) },
+                onSetWallpaperTint = { viewModel.handleIntent(SettingsIntent.SetWallpaperTint(it)) },
+                onSetWallpaperMaterial = {
+                    viewModel.handleIntent(SettingsIntent.SetWallpaperMaterial(it))
+                },
                 onSetReplayGain = { viewModel.handleIntent(SettingsIntent.SetReplayGainEnabled(it)) },
                 onSetAudioFadeDuration = { viewModel.handleIntent(SettingsIntent.SetAudioFadeDuration(it)) },
                 onSetRememberPlaybackPosition = {
@@ -529,6 +535,9 @@ private fun MainSettingsContent(
     lyricsProviderOrder: List<LyricsProvider>,
     playbackSpeed: Float,
     skipSilence: Boolean,
+    floatOutputEnabled: Boolean,
+    wallpaperTintEnabled: Boolean,
+    wallpaperMaterialEnabled: Boolean,
     replayGainEnabled: Boolean,
     audioFadeDurationMs: Long,
     rememberPlaybackPosition: Boolean,
@@ -541,6 +550,9 @@ private fun MainSettingsContent(
     onMoveLyricsProvider: (LyricsProvider, Int) -> Unit,
     onSetPlaybackSpeed: (Float) -> Unit,
     onSetSkipSilence: (Boolean) -> Unit,
+    onSetFloatOutput: (Boolean) -> Unit,
+    onSetWallpaperTint: (Boolean) -> Unit,
+    onSetWallpaperMaterial: (Boolean) -> Unit,
     onSetReplayGain: (Boolean) -> Unit,
     onSetAudioFadeDuration: (Long) -> Unit,
     onSetRememberPlaybackPosition: (Boolean) -> Unit,
@@ -612,6 +624,27 @@ private fun MainSettingsContent(
             )
         ),
         SettingsSectionSpec(
+            title = stringResource(R.string.settings_section_appearance),
+            entries = listOf(
+                SettingsEntry(
+                    title = stringResource(R.string.settings_wallpaper_tint),
+                    supporting = stringResource(R.string.settings_wallpaper_tint_subtitle),
+                    keywords = "壁纸 染色 主题 wallpaper",
+                    icon = SymbolIconName.AutoAwesome,
+                    checked = wallpaperTintEnabled,
+                    onCheckedChange = onSetWallpaperTint
+                ),
+                SettingsEntry(
+                    title = stringResource(R.string.settings_wallpaper_material),
+                    supporting = stringResource(R.string.settings_wallpaper_material_subtitle),
+                    keywords = "材质 玻璃 模糊 blur material",
+                    icon = SymbolIconName.Waves,
+                    checked = wallpaperMaterialEnabled,
+                    onCheckedChange = onSetWallpaperMaterial
+                )
+            )
+        ),
+        SettingsSectionSpec(
             title = stringResource(R.string.settings_section_playback),
             entries = listOf(
                 SettingsEntry(
@@ -644,6 +677,14 @@ private fun MainSettingsContent(
                     icon = SymbolIconName.VolumeOff,
                     checked = skipSilence,
                     onCheckedChange = onSetSkipSilence
+                ),
+                SettingsEntry(
+                    title = stringResource(R.string.settings_float_output),
+                    supporting = stringResource(R.string.settings_float_output_subtitle),
+                    keywords = "浮点 32bit float dsp",
+                    icon = SymbolIconName.HighQuality,
+                    checked = floatOutputEnabled,
+                    onCheckedChange = onSetFloatOutput
                 ),
                 SettingsEntry(
                     title = stringResource(R.string.settings_replay_gain),
@@ -881,27 +922,47 @@ private fun MainSettingsContent(
     }
 
     if (showSpeedDialog) {
-        PlaybackSpeedDialog(
-            speed = playbackSpeed,
-            onSpeedChange = onSetPlaybackSpeed,
+        SettingsSliderDialog(
+            title = stringResource(R.string.settings_playback_speed),
+            valueLabel = formatSpeed(playbackSpeed),
+            value = playbackSpeed,
+            onValueChange = onSetPlaybackSpeed,
+            valueRange = MIN_PLAYBACK_SPEED..MAX_PLAYBACK_SPEED,
+            steps = 13,
             onDismiss = { showSpeedDialog = false }
         )
     }
 
     if (showSleepTimerDialog) {
-        SleepTimerDialog(
-            presets = SleepTimerPresetsMinutes,
-            isTimerRunning = sleepTimerRemainingMs != null,
-            onSelect = onSetSleepTimer,
-            onCancelTimer = onCancelSleepTimer,
+        SettingsOptionSheet(
+            title = stringResource(R.string.settings_sleep_timer),
+            options = SleepTimerPresetsMinutes.map { minutes ->
+                SheetOption(
+                    label = stringResource(R.string.sleep_timer_minutes, minutes),
+                    onClick = { onSetSleepTimer(minutes) }
+                )
+            } + listOfNotNull(
+                if (sleepTimerRemainingMs != null) {
+                    SheetOption(
+                        label = stringResource(R.string.sleep_timer_cancel),
+                        onClick = onCancelSleepTimer
+                    )
+                } else {
+                    null
+                }
+            ),
             onDismiss = { showSleepTimerDialog = false }
         )
     }
 
     if (showFadeDialog) {
-        AudioFadeDialog(
-            durationMs = audioFadeDurationMs,
-            onDurationChange = onSetAudioFadeDuration,
+        SettingsSliderDialog(
+            title = stringResource(R.string.settings_audio_fade),
+            valueLabel = formatFadeDuration(audioFadeDurationMs),
+            value = audioFadeDurationMs.toFloat(),
+            onValueChange = { onSetAudioFadeDuration(it.toLong()) },
+            valueRange = 0f..MAX_AUDIO_FADE_DURATION_MS.toFloat(),
+            steps = (MAX_AUDIO_FADE_DURATION_MS / 100L).toInt() - 1,
             onDismiss = { showFadeDialog = false }
         )
     }
@@ -1236,9 +1297,18 @@ private fun CacheManagerSheet(
     }
 
     if (showLimitDialog) {
-        CacheLimitDialog(
-            currentBytes = state.limitBytes,
-            onSelect = actions.onSetLimit,
+        SettingsOptionSheet(
+            title = stringResource(R.string.settings_cache_limit),
+            subtitle = stringResource(R.string.settings_cache_limit_desc),
+            options = CacheLimitPresetsMb.map { mb ->
+                val bytes = mb.toLong() * 1024 * 1024
+                SheetOption(
+                    label = stringResource(R.string.settings_cache_limit_mb, mb),
+                    selected = bytes == state.limitBytes,
+                    onClick = { actions.onSetLimit(bytes) }
+                )
+            },
+            cancelLabel = stringResource(R.string.settings_cache_cancel),
             onDismiss = { showLimitDialog = false }
         )
     }
@@ -1262,23 +1332,32 @@ private fun CacheManagerSheet(
 /** 上限档位，MB。 */
 private val CacheLimitPresetsMb = listOf(128, 256, 512, 1024, 2048)
 
+private data class SheetOption(
+    val label: String,
+    val selected: Boolean = false,
+    val onClick: () -> Unit
+)
+
+/** 单选项面板：缓存上限与睡眠定时器共用，选中行带勾、可选底部取消按钮。 */
 @Composable
-private fun CacheLimitDialog(currentBytes: Long, onSelect: (Long) -> Unit, onDismiss: () -> Unit) {
+private fun SettingsOptionSheet(
+    title: String,
+    options: List<SheetOption>,
+    onDismiss: () -> Unit,
+    subtitle: String? = null,
+    cancelLabel: String? = null
+) {
     AppleSheet(onDismiss = onDismiss) {
-        AppleSheetTitle(
-            title = stringResource(R.string.settings_cache_limit),
-            subtitle = stringResource(R.string.settings_cache_limit_desc)
-        )
-        CacheLimitPresetsMb.forEach { mb ->
-            val bytes = mb.toLong() * 1024 * 1024
+        AppleSheetTitle(title = title, subtitle = subtitle)
+        options.forEach { option ->
             AppleSheetRow(
-                title = stringResource(R.string.settings_cache_limit_mb, mb),
+                title = option.label,
                 onClick = {
-                    onSelect(bytes)
+                    option.onClick()
                     onDismiss()
                 },
-                trailing = {
-                    if (bytes == currentBytes) {
+                trailing = if (option.selected) {
+                    {
                         M3SymbolIcon(
                             name = SymbolIconName.Check,
                             filled = true,
@@ -1287,18 +1366,22 @@ private fun CacheLimitDialog(currentBytes: Long, onSelect: (Long) -> Unit, onDis
                             modifier = Modifier.size(18.dp)
                         )
                     }
+                } else {
+                    null
                 }
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        AppleActionButton(
-            label = stringResource(R.string.settings_cache_cancel),
-            onClick = onDismiss,
-            filled = false,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp)
-        )
+        if (cancelLabel != null) {
+            Spacer(modifier = Modifier.height(8.dp))
+            AppleActionButton(
+                label = cancelLabel,
+                onClick = onDismiss,
+                filled = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+            )
+        }
     }
 }
 
@@ -1376,78 +1459,10 @@ private fun formatCacheSize(size: Long): String = when {
 /** 睡眠定时器提供的时长，分钟。 */
 private val SleepTimerPresetsMinutes = listOf(15, 30, 45, 60, 90)
 
-@Composable
-private fun SleepTimerDialog(
-    presets: List<Int>,
-    isTimerRunning: Boolean,
-    onSelect: (Int) -> Unit,
-    onCancelTimer: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    AppleSheet(onDismiss = onDismiss) {
-        AppleSheetTitle(title = stringResource(R.string.settings_sleep_timer))
-        presets.forEach { minutes ->
-            AppleSheetRow(
-                title = stringResource(R.string.sleep_timer_minutes, minutes),
-                onClick = {
-                    onSelect(minutes)
-                    onDismiss()
-                }
-            )
-        }
-        if (isTimerRunning) {
-            AppleSheetRow(
-                title = stringResource(R.string.sleep_timer_cancel),
-                onClick = {
-                    onCancelTimer()
-                    onDismiss()
-                }
-            )
-        }
-    }
-}
-
 /** 向上取整到秒：显示 0:00 却还在响会显得定时器坏了。 */
 private fun formatRemaining(remainingMs: Long): String {
     val totalSeconds = (remainingMs + 999) / 1000
     return String.format(Locale.getDefault(), "%d:%02d", totalSeconds / 60, totalSeconds % 60)
-}
-
-/**
- * 播放速度的选择器。
- *
- * 拖动过程中就写回仓库，而不是等确认 —— `PlayerManager` 直接读这个值，所以拖动能立刻听到快慢
- * 变化，这也正是用户拖动它的目的。
- */
-@Composable
-private fun PlaybackSpeedDialog(
-    speed: Float,
-    onSpeedChange: (Float) -> Unit,
-    onDismiss: () -> Unit
-) {
-    AppleAlert(
-        title = stringResource(R.string.settings_playback_speed),
-        confirmLabel = stringResource(R.string.settings_dialog_done),
-        onConfirm = onDismiss,
-        onDismiss = onDismiss
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = formatSpeed(speed),
-                style = AppleType.title2Emphasized,
-                color = AppleTheme.colors.label,
-                modifier = Modifier.fillMaxWidth(),
-                textAlign = TextAlign.Center
-            )
-            Slider(
-                value = speed,
-                onValueChange = onSpeedChange,
-                valueRange = MIN_PLAYBACK_SPEED..MAX_PLAYBACK_SPEED,
-                // 0.5..2.0 之间每 0.1 一档，端点之外还有 14 个中间值
-                steps = 13
-            )
-        }
-    }
 }
 
 private fun formatSpeed(speed: Float): String =
@@ -1463,36 +1478,37 @@ private fun formatFadeDuration(durationMs: Long): String =
     }
 
 /**
- * 淡入淡出的时长选择器。
- *
- * 与倍速选择器同样在拖动时写回：下一次换曲就能听出差别，不必等确认。
+ * 倍速与淡入淡出共用的滑块对话框：拖动时就写回仓库，不等确认。
  */
 @Composable
-private fun AudioFadeDialog(
-    durationMs: Long,
-    onDurationChange: (Long) -> Unit,
+private fun SettingsSliderDialog(
+    title: String,
+    valueLabel: String,
+    value: Float,
+    onValueChange: (Float) -> Unit,
+    valueRange: ClosedFloatingPointRange<Float>,
+    steps: Int,
     onDismiss: () -> Unit
 ) {
     AppleAlert(
-        title = stringResource(R.string.settings_audio_fade),
+        title = title,
         confirmLabel = stringResource(R.string.settings_dialog_done),
         onConfirm = onDismiss,
         onDismiss = onDismiss
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = formatFadeDuration(durationMs),
+                text = valueLabel,
                 style = AppleType.title2Emphasized,
                 color = AppleTheme.colors.label,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )
             Slider(
-                value = durationMs.toFloat(),
-                onValueChange = { onDurationChange(it.toLong()) },
-                valueRange = 0f..MAX_AUDIO_FADE_DURATION_MS.toFloat(),
-                // 每 100ms 一档：0 / 100 / … / 2000，端点之外还有 19 个中间值
-                steps = (MAX_AUDIO_FADE_DURATION_MS / 100L).toInt() - 1
+                value = value,
+                onValueChange = onValueChange,
+                valueRange = valueRange,
+                steps = steps
             )
         }
     }
@@ -2187,14 +2203,43 @@ private const val HiResBadgeDir = "hi_res_badge"
  * 不存 SAF 的 content:// ：那是临时授权，系统随时可以收回，用户重启后只会看到一块空白。
  * 旧图一并删掉，否则换几次就在私有目录里堆几张几 MB 的图。
  */
+/**
+ * 把小金标图片收进应用私有目录。
+ *
+ * 不是原样拷贝：这个标在播放页只有 24dp 高，而用户随手挑的可能是 4000px 的 PNG ——
+ * 原样存下来等于每次进播放页都去解一张几 MB 的图（Salt 那句「不推荐使用过大的图片文件」
+ * 说的就是这件事）。这里按显示尺寸的 4 倍封顶重编码成 PNG，保留透明通道。
+ */
 private fun importHiResBadgeImage(context: Context, uri: Uri): String? = runCatching {
     val dir = File(context.filesDir, HiResBadgeDir).apply { mkdirs() }
-    val target = File(dir, "badge_${System.currentTimeMillis()}")
+    val target = File(dir, "badge_${System.currentTimeMillis()}.png")
     val input = context.contentResolver.openInputStream(uri) ?: return@runCatching null
-    input.use { source -> target.outputStream().use { sink -> source.copyTo(sink) } }
+    val source = input.use { BitmapFactory.decodeStream(it) } ?: return@runCatching null
+
+    val longest = max(source.width, source.height)
+    val scaled = if (longest > BADGE_IMAGE_MAX_PX) {
+        val ratio = BADGE_IMAGE_MAX_PX.toFloat() / longest
+        Bitmap.createScaledBitmap(
+            source,
+            max((source.width * ratio).roundToInt(), 1),
+            max((source.height * ratio).roundToInt(), 1),
+            true
+        )
+    } else {
+        source
+    }
+    target.outputStream().use { sink ->
+        scaled.compress(Bitmap.CompressFormat.PNG, 100, sink)
+    }
+    if (scaled !== source) scaled.recycle()
+    source.recycle()
+
     dir.listFiles()?.forEach { if (it != target) it.delete() }
     Uri.fromFile(target).toString()
 }.getOrNull()
+
+/** 小金标图片的最长边上限（像素）。24dp 的标在 3x 屏上也只有 72px，320 已经很奢侈了。 */
+private const val BADGE_IMAGE_MAX_PX = 320
 
 /** 删除小金标图片；只认自己目录下的路径，避免一条脏数据把别处的文件删掉。 */
 private fun deleteHiResBadgeImage(context: Context, uriString: String?) {

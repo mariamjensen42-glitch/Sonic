@@ -15,6 +15,65 @@ All notable changes to this project will be documented in this file.
     TTL 30 分钟），不进 Room —— 这些是可丢弃的浏览数据，为它加表写迁移不划算（ADR-0002）。
   - 详情页复用集合详情的版式：歌单按原顺序、榜单带位次，点某一首就播（播放时才取链）。
     **没有「播放全部」**：播放队列还会过滤掉未解析的在线曲目，那个按钮现在只能播响第一首（ADR-0003）。
+- 🎤 **逐字歌词对齐（本机 ONNX 推理，移植自 MeloX-AutoSync）**：
+  歌词页 → 「选择歌词」面板底部新增「生成逐字歌词（本机模型）」，把只有行级时间的歌词
+  升级成逐字 `KaraokeLine`。链路全在本机：MediaCodec 解码 → 63 抽头抗混叠重采样到 16 kHz →
+  ONNX Runtime 推理 → CTC 强制对齐（英/日）或 CIF 后处理（中）→ 时间轴缓存。
+  - 模型不入库，手动放进 `Android/data/com.cycling.sonic/files/autosync/<lang>/`（`adb push`），
+    没装模型时面板直接显示该目录；细节见 `docs/lyrics-autosync.md`。
+  - 失败**不允许**伪造时间：不可行的行、混排行、含拉丁的中文行、日文汉字行一律保留行级时间；
+    已经是逐字的歌词（手写 / AMLL / 逐字 LRC）不会被覆盖。
+  - 缓存按歌词内容哈希 + 模型文件指纹 + 歌曲 id 存 JSON，换模型或换歌词自动失效。
+  - 日文只做了假名路径：汉字读音要 OpenJTalk + NAIST 词典（需要 NDK 编 `.so`），未打包，
+    这类行会被明确拒绝而不是猜读音。
+- 🖼️ **外观：动态壁纸染色 + Salt UI 材质**（复刻 Salt Player Pro 的两项付费功能，设置 → 外观）：
+  - **壁纸染色**：`WallpaperTint` 读一次系统壁纸，用 Palette 取主色当种子，交给 `SonTonalScheme`
+    重新展开整套配色。与 Android 12 的 `dynamicLightColorScheme` 不是同一条路：系统那条只能用
+    它算好的几个色相，这条走的是本项目自己的 HCT 方案，所以 **minSdk 30 也有**，且 secondary /
+    tertiary 的色相旋转与品牌色路径完全一致。读不到图时退回 `WallpaperManager.getWallpaperColors()`
+    的主色，染色照旧成立。
+  - **材质**：铺在根布局最底下的模糊层。Android 12 及以下直接读壁纸位图（缩到 128px 宽、三遍
+    盒式模糊≈高斯）；**Android 13 起 `getDrawable()` 已经拿不到用户壁纸**（13 返回系统默认图、
+    14 直接抛 `SecurityException`，官方注解写明），于是改用 `getWallpaperColors()` 的主 / 次 /
+    第三色铺一块对角色面再模糊 —— 是「壁纸配色糊开」而不是「壁纸本身」，这是 13+ 上唯一拿得到
+    的信息。两种结果都按明暗混进近似的 surface，页面底色换 `pageBackground`（82% alpha）压上去。
+  - **不用 RenderEffect / 大面积 graphicsLayer 模糊**：模糊只算一次，换壁纸或切换明暗才重算，
+    暂停时和原来的静态页面一样是 0 帧。
+  - 读不到壁纸时材质自动失效（`LocalSonMaterialEnabled` 为 false）—— 半透明底色下面没有图的话，
+    露出来的只会是窗口背景。
+  - 代价与边界：壁纸会在每次 `ON_RESUME` 时对一次 `wallpaperId`（`ACTION_WALLPAPER_CHANGED` 早就
+    不对第三方应用广播，`addOnColorsChangedListener` 的参数可空性在 24~34 之间改过，都不好用）。
+
+- 🎚️ **浮点比特解码**（设置 → 播放）：打开后 `DefaultAudioSink` 用 `ENCODING_PCM_FLOAT` 建
+  AudioTrack，PCM 全程留在浮点域。均衡器与律动分析本来就支持 `PCM_FLOAT`，所以 32 段 EQ 不会
+  因为开了浮点而退回 16 位处理。
+  - **必须重启应用**：AudioSink 只在 `buildAudioSink` 时建一次，ExoPlayer 没有运行时换 sink 的
+    入口，所以设置页的副标题直说「重启应用后生效」，切换时也弹了同样的提示 —— 不假装它立刻生效。
+  - 值的传递做了一层 `AudioOutputConfig`：ExoPlayer 在主线程建，读 DataStore 首值要走磁盘 IO，
+    不能在提供者里 `runBlocking`；改由 `SonicApplication` 在后台线程灌入，建播放器时同步取，
+    取不到（250ms 上限）按关闭处理。
+
+### Fixed
+- 🏷️ **小金标只出现在设置页的预览里**：`HiResBadgeOverlay` 早就写好了，但播放页封面从来没放过它 ——
+  设置里选什么都不会出现在专辑封面上。现在贴在方形封面左下角（约 8dp 内边距），并跟着封面的
+  暂停回缩一起缩放（缩放层提到封面与标的外面，投影仍只挂在封面上）。
+- 🖼️ **自定义小金标图片不再原样拷贝**：原来是把用户选的图整个复制进 `files/hi_res_badge/`，
+  一张 4000px 的 PNG 每次进播放页都要解一遍。现在按最长边 320px 重编码成 PNG（保留透明通道）。
+
+### Changed
+- 🎨 **`core/ui/apple/` 的组件几何改用 Compose Styles API**（`androidx.compose.foundation.style`，
+  实验性，随 foundation 1.13）：新增 `AppleStyles.kt` 承接尺寸 / 形状 / 内边距 / 背景 / 按压态，
+  组件只留内容，并统一暴露 `style: Style = Style` 给调用方覆盖。
+  - 收益：按压态不再靠 `collectIsPressedAsState()` —— 旧写法按住与抬手各重组一次调用处，
+    一屏几十行列表就是几十次；Styles 在绘制阶段解析 `pressed` / `selected` / `disabled`，不触发重组。
+  - 色板改由 `SonicTheme` 注入 `LocalAppleColors`：`Style { }` 的 lambda 不是 `@Composable`，
+    `AppleTheme.colors` 在里头取不到。`@Composable` 侧仍走 `AppleTheme.colors`，同一份色板。
+  - 文本前景色仍留在组件里：`contentColor()` 要下传给子 `Text` 得打开实验性全局开关
+    `isInheritedTextStyleEnabled`，那会影响全应用 Text 继承，代价大于收益。
+  - `presentation` 模块整体 opt-in `ExperimentalFoundationStyleApi`：`style: Style` 是公开参数，
+    opt-in 会传播到每个调用方，逐个文件标注只是噪声。
+  - `Modifier.applePress` 保留给页面级一次性容器（16 处），内部换成 `styleable(...pressedFill)`，
+    同样不再因按压重组。细节见 `docs/design/apple-music-port.md` §22。
 
 ## [1.0.3] - 2026-10-28
 

@@ -9,6 +9,7 @@
 | 文件 | 职责 |
 |---|---|
 | `core/ui/apple/AppleTokens.kt` | 色板、字阶、尺寸、SF Pro 字体族 |
+| `core/ui/apple/AppleStyles.kt` | 容器样式（Styles API）：尺寸 / 形状 / 内边距 / 背景 / 按压态 |
 | `core/ui/apple/AppleComponents.kt` | 大标题、分区标题、卡片、列表行、菜单行、分隔线、封面拼图 |
 | `core/ui/apple/AppleMiniPlayer.kt` | 48dp 胶囊迷你播放器 |
 | `presentation/navigation/AppleBottomNavigationBar.kt` | 底部 Tab 条（含 11sp 标签与选中色） |
@@ -287,7 +288,9 @@ ConstraintLayout
 | 专辑 / 歌手行 | 中列表 60dp | `AppleLargeListRow(imageSize = 56.dp)`，歌手走 `circular = true` |
 | 歌词命中行 | — | 自定义行：标题 17sp + 命中片段 12sp（key 色，两行） |
 
-**未做**：搜索框背后的 `BlurView`（需要 backdrop blur 依赖，与底栏玻璃同一个问题）。
+**未做**：搜索框背后的 `BlurView`。底栏胶囊 / 搜索圆钮 / 迷你播放器胶囊已在 2026-11-04 按 Kyant
+官方 Glass Bottom Bar 教程直接调 `drawBackdrop`（backdrop 在 `MainActivity` 根布局建、按参数下发，
+见 `AGENTS.md` 的设计体系例外段）；搜索框仍用 `fill` 实色底，未接同一个 backdrop。
 
 ---
 
@@ -873,3 +876,67 @@ Effect 只剩 `ShowToast / NavigateToPlayer / NavigateToSettings`），`AppNavGr
   （大标题占 1 格，其后每首歌 1 格）。
 - 位置：`align(BottomEnd)` + `bottom = appleBottomBarClearance() + bottomPadding + 16dp`，
   和右侧居中的索引条不重叠。
+
+---
+
+## 22. 组件几何迁到 Compose Styles API（2026-10-29）
+
+Compose 的 Styles API（`androidx.compose.foundation.style`，随 foundation 1.13 发布，仍带
+`@ExperimentalFoundationStyleApi`）把「容器长什么样」从组件里抽成可组合、可覆盖的 `Style`。
+本轮把 `core/ui/apple/` 的组件按它重写。
+
+### 22.1 为什么值得迁
+
+旧写法 `Modifier.applePress` 靠 `collectIsPressedAsState()` 读按压态 —— 按下与抬起各触发一次
+**调用处**重组，一屏几十行列表就是几十次重组。Styles 把交互态（`pressed` / `selected` /
+`disabled`）交给样式解析器，在绘制阶段求值，组件本身不重组。顺带把散在各组件里的
+`clip` / `background` / `padding` / `height` 收进一处，调用方也能传 `style` 覆盖。
+
+### 22.2 分层
+
+| 文件 | 职责 |
+|---|---|
+| `core/ui/apple/AppleTokens.kt` | 令牌：色板 / 字阶 / 尺寸（值） |
+| `core/ui/apple/AppleStyles.kt` | 组件样式：尺寸 / 形状 / 内边距 / 背景 / 按压态（怎么用这些值） |
+| `core/ui/apple/AppleComponents.kt` | 内容与结构 |
+
+组件签名统一成 `Modifier.styleable(styleState, AppleStyles.xxx, style)`：
+
+```kotlin
+val interaction = remember { MutableInteractionSource() }
+val styleState = rememberUpdatedStyleState(interaction)
+Row(
+    modifier = modifier
+        .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+        .styleable(styleState, AppleStyles.menuRow, style)
+)
+```
+
+`style: Style = Style` 是覆盖入口，后面的 `Style` 赢（`styleable` 的规则是后应用者覆盖前者）。
+
+已迁：`AppleIconButton`、`AppleSectionHeader`、`AppleCard`、`AppleLargeListRow`、
+`AppleMenuRow`、`AppleSongRow`、`AppleSheetRow`、`AppleChip`、`AppleActionButton`、
+`AppleArtworkMosaic`。
+
+### 22.3 三个必需的决定
+
+1. **色板要走 CompositionLocal**：`Style { }` 的 lambda 不是 `@Composable`，`AppleTheme.colors`
+   在里头用不了。所以 `SonicTheme` 额外注入 `LocalAppleColors`，样式层用
+   `StyleScope.appleColors` 读（无 Provider 时回落深色板，供 Preview 用）。
+   `@Composable` 侧仍走 `AppleTheme.colors`，两条路径是同一份色板。
+2. **文本前景色不进 Style**：`contentColor()` / `textStyle()` 只对同一节点生效，要下传给子
+   `Text` 得打开实验性全局开关 `ComposeFoundationFlags.isInheritedTextStyleEnabled`。一个全局
+   行为开关影响全应用 Text 继承，代价大于收益 —— 所以 `selected` / `enabled` 算前景色仍留在
+   组件里，样式只管容器。
+3. **模块级 opt-in**：`style: Style = Style` 是公开参数，`Style` 带 `@ExperimentalFoundationStyleApi`，
+   按 opt-in 传播规则调用方也要 opt-in。逐个文件写 `@file:OptIn` 只是噪声，改为在
+   `presentation/build.gradle.kts` 的 `kotlin { compilerOptions { optIn.add(...) } }` 整体开启。
+
+### 22.4 没迁的部分
+
+`Modifier.applePress` 保留（16 处调用、9 个文件：迷你播放器、搜索框、设置行、详情页动作条、
+歌单页、曲目行、首页、底部 Tab 条）。
+它现在只是 `styleable(styleState, AppleStyles.pressedFill)` 的包装，同样不再因按压重组；
+页面里那些一次性容器不值得各开一个 `style` 参数。`AppleGlassCircleButton` 也没迁 ——
+它的按压反馈是「玻璃托底 alpha × 1.35 的连续变化」，Styles 的离散 `pressed` 表达不了，
+仍用 `collectIsPressedAsState()`。

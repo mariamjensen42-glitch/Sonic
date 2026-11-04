@@ -59,7 +59,7 @@ import com.cycling.presentation.stats.StatsScreen
 /**
  * 主壳导航图。
  *
- * [bottomContentPadding] 只传给 Home / 音乐库两个 tab root：迷你播放器可见时由 MainScreen 传
+ * [bottomContentPadding] 只传给 Home / 广场 / 音乐库三个 tab root：迷你播放器可见时由 MainScreen 传
  * `SonLayout.miniPlayerClearance`，避免最后一行被迷你播放器盖住。pushed screens 的底栏已经由
  * [NavigationState] 隐藏，不需要这份额外留白。
  */
@@ -138,7 +138,6 @@ fun AppNavGraph(
                 onNavigateToPlaylistDetail = { playlistId ->
                     navigator.navigate(LibraryDestination.PlaylistDetail(playlistId))
                 },
-                onNavigateToSearch = { navigator.navigate(Screen.Search) },
                 onNavigateToSongs = { navigator.navigate(LibraryDestination.Songs) },
                 onNavigateToStats = { navigator.navigate(Screen.Stats) },
                 onNavigateToLeaderboard = { navigator.navigate(Screen.Leaderboard) },
@@ -213,9 +212,11 @@ fun AppNavGraph(
         }
 
         entry<Screen.Square> { _ ->
+            // 顶级 tab：没有返回箭头（从「我的音乐 → 在线歌单」进来也是切 tab，不是压栈），
+            // 内容自己让开悬浮底栏。
             SquareScreen(
-                onNavigateBack = { navigator.goBack() },
-                onNavigateToDetail = { destination -> navigator.navigate(destination) }
+                onNavigateToDetail = { destination -> navigator.navigate(destination) },
+                bottomPadding = bottomContentPadding
             )
         }
 
@@ -363,7 +364,6 @@ private fun EntryProviderScope<NavKey>.libraryEntries(
             onNavigateToPlaylistDetail = { playlistId ->
                 navigator.navigate(LibraryDestination.PlaylistDetail(playlistId))
             },
-            onNavigateToSearch = { navigator.navigate(Screen.Search) },
             onNavigateToSongs = { navigator.navigate(LibraryDestination.Songs) },
             onNavigateToStats = { navigator.navigate(Screen.Stats) },
             onNavigateToLeaderboard = { navigator.navigate(Screen.Leaderboard) },

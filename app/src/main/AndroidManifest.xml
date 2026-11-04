@@ -30,6 +30,21 @@
             android:exported="false"
             android:foregroundServiceType="dataSync"
             tools:ignore="Instantiatable" />
+
+        <!--
+          onnxruntime-android 1.31.0 的 AAR 不自洽：ai.onnxruntime.telemetry.HttpClient 在构造函数里
+          调 native 的 isDeviceIdCollectionEnabled()，但 libonnxruntime.so 只实现了同一批 telemetry
+          方法里的另外 8 个（createClientInstance / dispatchCallback / setDeviceInfo …），没有这一个。
+          它的 ContentProvider 在进程启动、native 还没加载时就会跑到那里，于是每次冷启动都抛
+          UnsatisfiedLinkError（被库自己 catch，降级成一条 ORTTelemetry warning）。
+
+          telemetry 只负责用量上报，与推理无关，直接摘掉这个 provider：既不刷日志，也不影响
+          OnnxCtcEngine 的会话创建。升级 onnxruntime 且确认 native 补齐了该方法后可以删掉这段。
+        -->
+        <provider
+            android:name="ai.onnxruntime.TelemetryInitializer"
+            android:authorities="${applicationId}.onnxruntime_telemetry_initializer"
+            tools:node="remove" />
     </application>
 
 </manifest>

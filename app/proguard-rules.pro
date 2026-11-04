@@ -26,6 +26,12 @@
 -keep class com.dokar.quickjs.** { *; }
 -dontwarn com.dokar.quickjs.**
 
+# ONNX Runtime 同理：libonnxruntime.so 里导出的是 Java_ai_onnxruntime_OnnxRuntime_initialize 这类
+# 「类名 + 方法名」硬编码符号，R8 重命名一个方法就会让整条推理链路在第一次建会话时崩在
+# UnsatisfiedLinkError 上。AAR 没有带 consumer 规则，只能在这里补。
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
+
 # jaudiotagger 的 ID3v2 帧体是按 Class.forName("org.jaudiotagger.tag.id3.framebody." + 帧id)
 # 造出来的，R8 重命名后丢的不只是一个类，而是整类帧（APIC 封面、USLT 歌词、TXXX ReplayGain 都在
 # 这层）。只保这一层，其余靠正常可达性分析。

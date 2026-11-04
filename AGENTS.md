@@ -8,16 +8,16 @@
 
 ## Project
 
-- **语言**：Kotlin 2.3.0（强制，禁止 Java/其他 JVM 语言）
+- **语言**：Kotlin 2.4.10（强制，禁止 Java/其他 JVM 语言）
 - **UI**：Jetpack Compose（BOM `2026.09.00`）+ Material 3 Expressive（`material3` 显式钉 `1.5.0-alpha29`，BOM 里的 1.4.0 缺 Expressive 组件集）
 - **架构**：Clean Architecture（domain/data/presentation 三层）+ MVI（Intent/State/Effect 单向数据流）
-- **DI**：Hilt 2.59.2 + KSP 2.3.8
+- **DI**：Hilt 2.60.1 + KSP 2.3.13
 - **本地存储**：Room 2.7.1、DataStore Preferences
 - **播放**：Media3 ExoPlayer 1.9.0 + MediaSessionService（前台服务后台播放）
 - **图片**：Coil 3.1.0
 - **导航**：Navigation 3（`androidx.navigation3`）+ `@Serializable` 类型安全路由
 - **其他**：kotlinx-coroutines/serialization、OkHttp、Timber（日志）、jaudiotagger（多格式标签读写）、
-  palette-ktx（取色）
+  palette-ktx（取色）、Kyant `backdrop-android` 2.0.1（Liquid Glass 效果，仅 `core/ui/apple/` 用）
 - **JDK**：17（`jvmToolchain(17)`）；**compileSdk**：37（+ `compileSdkMinor = 1`，因 material3 1.5.0-alpha29
   与 Compose 1.13.0-alpha01 的 AAR 要求 `minCompileSdk = 37`）；**targetSdk**：36；**minSdk**：30
 - **AGP**：9.3.0
@@ -94,7 +94,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   - `api/` — 远程 API：DeepSeek（`DeepSeekApiService` 类 + `dto/`）、在线歌词（`api/lyrics/`，`OnlineLyricsProvider` 的 AMLL / 网易云 / QQ 音乐 / 酷狗 / LRCLIB / 音源脚本（`LxLyricsProvider`）实现 + `dto/`）、在线封面与元数据（`api/cover/`）、在线目录搜索（`api/search/`，网易云 / QQ / 酷狗 / 酷我 / 咪咕 → 带平台 id 的 `MusicInfo`）、
     QQ 音乐账号（`api/qqmusic/`：`QQMusicQrLoginClient` 原生扫码登录，QQ / 微信双通道，无 WebView；`QQMusicAccountApi` 取账号资料并校验凭据；`QQMusicLoginParsing` 是纯解析层；`QQMusicSessionProvider` 给 QQ 接口提供当前登录态，读不到按游客处理 —— 登录是增强项，缺了它接口照常匿名可用）
   - `api/qqmusic/` 的广场三件套：`QQMusicMusicuClient`（`musicu.fcg` 协议层：`module`/`method`/`param`/`g_tk`/错误解析只此一份）、
-    `QQMusicSquareApi`（推荐歌单 / 榜单列表 / 榜单曲目三支接口）、`QQMusicSquareParsing`（纯解析层，
+    `QQMusicSquareApi`（推荐歌单 / 榜单列表 / 榜单曲目三支接口）、    `QQMusicSquareParsing`（纯解析层，
     单测直接喂线上真实响应）；广场的公开歌单详情复用 `api/playlist/QqPlaylistApi.fetchByDisstid`
   - `online/` — LX 音源脚本（洛雪协议）：`lx/` 是 QuickJS 运行时（`LxJsRuntime`）、脚本生命周期（`LxScriptRunner`）、宿主桥（`LxHttpBridge`、`LxJsUtils`）、插件管理（`LxPluginManager`：导入/排序/屏蔽/取链/取词/取封面）、QRC 解码器（`QrcCodec`）；`PlayUrlProbe` 负责取链后的可播性探测；`store/OnlineStore` 持久化插件清单与脚本正文
   - `player/` — `PlayerManager`、`PlayerService`（Media3 MediaSessionService）
@@ -123,7 +123,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   - `presentation/navigation/` — `Screen`/`LibraryDestination`/`SettingsDestination`（`sealed interface : NavKey`）、`AppNavGraph`、`Navigator`
   - `presentation/square/` — 歌单广场（QQ 音乐推荐歌单 + 榜单）：广场页（分类切换、网格、下拉刷新）
     与详情页（复用 `components/CollectionDetailScreen`，只支持单曲点播，没有「播放全部」——
-    队列还撑不住未解析的在线曲目，见 `docs/adr/0003-defer-play-all-until-queue-resolves-online.md`）。入口在「我的音乐 → 在线歌单」
+    队列还撑不住未解析的在线曲目，见 `docs/adr/0003-*.md`）。入口在「我的音乐 → 在线歌单」
   - `presentation/lyrics/` — 卡拉OK 歌词 UI（`components/`、`utils/`）
   - `core/ui/theme/` — Material 3 Expressive 主题系统：`Theme.kt`（`SonicTheme`）、`Color.kt`、`Hct.kt`、`TonalPalette.kt`、`Typography.kt`、`Shape.kt`、`MotionTiming.kt`、`Spacing.kt`、`ArtColorExtractor.kt`（`androidx.palette` 取封面颜色）、`CoverArtworkLoader.kt`（封面位图读取：MediaStore 缩略图 → 图片流 → 内嵌封面）、`SonColorField.kt`（静态色面）、`SonDynamicBackdrop.kt`（播放页 / 歌词页的动态色面）
   - `core/ui/components/` — 仅放 Material 未提供的组合组件（当前只有 `MediaCards.kt`：`M3Artwork`、`M3MediaCard`、`M3ArtistCard`）。Material 已提供的组件一律直接用 `androidx.compose.material3`，不要再包一层
@@ -162,11 +162,43 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 > 的语义，只有 `HomeScreen`、`MyMusicScreen`、`MiniPlayer`、`AppleBottomNavigationBar`
 > 引用它；其它页面仍须遵守下面的全部条款。要回滚，把这几处的 `Apple*` 组件引用换回
 > Material 组件即可。
+>
+> **Liquid Glass（2026-11-04）**：底栏胶囊 / 搜索圆钮 / 迷你播放器胶囊都走 `core/ui/apple/AppleGlass.kt`
+> 的 `Modifier.appleGlass(backdrop, shape, pressProgress?)`。**参数照官方 `LiquidBottomTabs`**
+> （Kyant0/AndroidLiquidGlass 源码，比文档教程更准）：
+> ```
+> val backdrop = rememberLayerBackdrop { drawRect(pageBackground); drawContent() }
+> Modifier.layerBackdrop(backdrop)          // 只挂在页面内容层
+> drawBackdrop(backdrop, shape) {
+>     vibrancy(); blur(8.dp.toPx()); lens(24.dp.toPx(), 24.dp.toPx())
+> } with onDrawSurface = { drawRect(containerColor) }   // #FAFAFA / #121212 @ 0.4
+> ```
+> **`highlight` / `shadow` 不传** —— 库默认就是 `Highlight.Default` / `Shadow.Default`，
+> 显式传 `null` 会把边缘光关掉，玻璃立刻退化成一块毛玻璃卡片（这是最初「不像液态玻璃」的根因）。
+> `lens(refractionHeight, refractionAmount)`：第一参数是向内取样深度、第二是折射量。
+> 官方各组件参数不同：底栏面板 `blur 8dp / lens(24, 24)`、按钮 `blur 2dp / lens(12, 24)`；
+> 这边统一用底栏面板那组。
+> **按压反馈**：`applePress` 的 interaction 交给 `rememberGlassPressProgress()`（0→1，
+> `spring(0.5f, 300f, 0.001f)`），作为 `pressProgress` 传进 `appleGlass`，在 `layerBlock` 里
+> `scale = 1 + 16dp / width`。缩放**必须**写在 `layerBlock`（只影响玻璃这层），写到外层
+> `graphicsLayer` 会把 backdrop 一起拉大 —— 那是整块贴图在缩放，不是玻璃被按下去。
+> 边缘不画 `border` —— 高光 + 投影已经是轮廓，再描一条就是双线。
+> `Modifier.layerBackdrop` **只挂在页面内容层** —— 底栏与播放页浮层必须在记录范围外，否则玻璃
+> 会把自己拍进 backdrop 形成递归。同一个 backdrop 只能有**一个**录制点（`LayerBackdropNode` 的
+> 坐标是无条件覆盖的，挂两处即竞态）；录制节点**不能 detach** —— 一旦卸载，`drawBackdrop`
+> 会直接 return 什么都不画，玻璃只剩半透明底。backdrop 以参数传给
+> `AppleBottomNavigationBar` / `MiniPlayer`（`presentation` 用 `api(libs.backdrop)` 让 `:app` 拿得到库类型）。
+> 效果只在 API 31+ 生效（`lens` 要 API 33+），更低的设备由库内部降级。
 
 
-- **主题**：只能通过 `SonicTheme` 装配。配色来源优先级：系统壁纸动态取色（默认）→ 品牌种子色
-  `SonicSeed`；显式 `colorScheme` 只作为特例覆盖，正常页面不要传。三条路径都收敛到
-  `SonTonalScheme` 的 HCT 色调映射，不要绕开它直接拼颜色。
+- **主题**：只能通过 `SonicTheme` 装配。配色来源优先级：壁纸染色（`rememberWallpaperTheme`，设置项
+  「动态壁纸染色」，默认开）→ 系统壁纸动态取色（Android 12+）→ 品牌种子色 `SonicSeed`；
+  显式 `colorScheme` 只作为特例覆盖，正常页面不要传。所有路径都收敛到 `SonTonalScheme` 的 HCT
+  色调映射，不要绕开它直接拼颜色。
+  「Salt UI 材质」（`wallpaperMaterial`）是另一条线：`WallpaperTint` 模糊壁纸、按明暗预混成一张
+  小图，经 `SonWallpaperBackdrop` 铺在根布局最底下，Apple 色板的 **`pageBackground`** 此时变成
+  半透明。整页容器用 `pageBackground`，弹窗 / 面板 / 列表行仍用 `background` —— 否则壁纸会从
+  对话框里透出来。读不到壁纸时 `LocalSonMaterialEnabled` 为 false，材质自动失效。
   **封面不参与配色**：封面只经 `rememberArtworkBackdrop` 产出两样东西 —— `colors`（封面上真实
   存在的 1~3 个色相）与 `cells`（封面 4×4 平均色，行优先），都只供播放页 / 歌词页的
   `SonDynamicBackdrop` 使用（前者定色相、后者带上封面的明暗与构图）；其余页面一律跟随壁纸。
@@ -280,8 +312,8 @@ Issues live in GitHub Issues on `mariamjensen42-glitch/Sonic`, managed with the 
 
 ### Triage labels
 
-Default five-role triage vocabulary — `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix` — plus the `wayfinder:*` labels. See `docs/agents/triage-labels.md`.
+Default five-role triage vocabulary — `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Layout: single-context — one `CONTEXT.md` at the repo root, architecture decisions in `docs/adr/`. See `docs/agents/domain.md`.
+Layout: single-context — one `CONTEXT.md` at the repo root (design-language glossary), architecture decisions in `docs/adr/` (not created yet). See `docs/agents/domain.md`.

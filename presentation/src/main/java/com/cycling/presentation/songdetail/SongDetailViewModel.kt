@@ -41,6 +41,36 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import kotlin.coroutines.cancellation.CancellationException
 
+private const val MAX_TEXT_LENGTH = 200
+private const val MAX_GENRE_LENGTH = 100
+private const val MAX_COMMENT_LENGTH = 500
+private const val MAX_ORDINAL_LENGTH = 7
+
+/** 编辑框字段：每项只声明输入清洗规则与草稿写入位置，取代 12 份同构的 updateXxx。 */
+private enum class EditedField(
+    val sanitize: (String) -> String,
+    val write: SongDetailUiState.(String) -> SongDetailUiState
+) {
+    TITLE({ it.take(MAX_TEXT_LENGTH) }, { copy(editedTitle = it) }),
+    ARTIST({ it.take(MAX_TEXT_LENGTH) }, { copy(editedArtist = it) }),
+    ALBUM({ it.take(MAX_TEXT_LENGTH) }, { copy(editedAlbum = it) }),
+    ALBUM_ARTIST({ it.take(MAX_TEXT_LENGTH) }, { copy(editedAlbumArtist = it) }),
+    YEAR({ value -> value.filter { it.isDigit() }.take(4) }, { copy(editedYear = it) }),
+    GENRE({ it.take(MAX_GENRE_LENGTH) }, { copy(editedGenre = it) }),
+    TRACK_NUMBER(
+        { value -> value.filter { it.isDigit() || it == '/' }.take(MAX_ORDINAL_LENGTH) },
+        { copy(editedTrackNumber = it) }
+    ),
+    DISC_NUMBER(
+        { value -> value.filter { it.isDigit() || it == '/' }.take(MAX_ORDINAL_LENGTH) },
+        { copy(editedDiscNumber = it) }
+    ),
+    COMPOSER({ it.take(MAX_TEXT_LENGTH) }, { copy(editedComposer = it) }),
+    PUBLISHER({ it.take(MAX_TEXT_LENGTH) }, { copy(editedPublisher = it) }),
+    COPYRIGHT({ it.take(MAX_TEXT_LENGTH) }, { copy(editedCopyright = it) }),
+    COMMENT({ it.take(MAX_COMMENT_LENGTH) }, { copy(editedComment = it) })
+}
+
 @HiltViewModel(assistedFactory = SongDetailViewModel.Factory::class)
 class SongDetailViewModel @AssistedInject constructor(
     private val songRepository: SongRepository,
@@ -83,18 +113,23 @@ class SongDetailViewModel @AssistedInject constructor(
             is SongDetailIntent.CopyPath -> copyPath(intent.path)
             is SongDetailIntent.EnterEditMode -> enterEditMode()
             is SongDetailIntent.ExitEditMode -> exitEditMode()
-            is SongDetailIntent.UpdateTitle -> updateTitle(intent.title)
-            is SongDetailIntent.UpdateArtist -> updateArtist(intent.artist)
-            is SongDetailIntent.UpdateAlbum -> updateAlbum(intent.album)
-            is SongDetailIntent.UpdateAlbumArtist -> updateAlbumArtist(intent.albumArtist)
-            is SongDetailIntent.UpdateYear -> updateYear(intent.year)
-            is SongDetailIntent.UpdateGenre -> updateGenre(intent.genre)
-            is SongDetailIntent.UpdateTrackNumber -> updateTrackNumber(intent.trackNumber)
-            is SongDetailIntent.UpdateDiscNumber -> updateDiscNumber(intent.discNumber)
-            is SongDetailIntent.UpdateComposer -> updateComposer(intent.composer)
-            is SongDetailIntent.UpdatePublisher -> updatePublisher(intent.publisher)
-            is SongDetailIntent.UpdateCopyright -> updateCopyright(intent.copyright)
-            is SongDetailIntent.UpdateComment -> updateComment(intent.comment)
+            is SongDetailIntent.UpdateTitle -> updateEditedField(intent.title, EditedField.TITLE)
+            is SongDetailIntent.UpdateArtist -> updateEditedField(intent.artist, EditedField.ARTIST)
+            is SongDetailIntent.UpdateAlbum -> updateEditedField(intent.album, EditedField.ALBUM)
+            is SongDetailIntent.UpdateAlbumArtist ->
+                updateEditedField(intent.albumArtist, EditedField.ALBUM_ARTIST)
+            is SongDetailIntent.UpdateYear -> updateEditedField(intent.year, EditedField.YEAR)
+            is SongDetailIntent.UpdateGenre -> updateEditedField(intent.genre, EditedField.GENRE)
+            is SongDetailIntent.UpdateTrackNumber ->
+                updateEditedField(intent.trackNumber, EditedField.TRACK_NUMBER)
+            is SongDetailIntent.UpdateDiscNumber ->
+                updateEditedField(intent.discNumber, EditedField.DISC_NUMBER)
+            is SongDetailIntent.UpdateComposer -> updateEditedField(intent.composer, EditedField.COMPOSER)
+            is SongDetailIntent.UpdatePublisher ->
+                updateEditedField(intent.publisher, EditedField.PUBLISHER)
+            is SongDetailIntent.UpdateCopyright ->
+                updateEditedField(intent.copyright, EditedField.COPYRIGHT)
+            is SongDetailIntent.UpdateComment -> updateEditedField(intent.comment, EditedField.COMMENT)
             is SongDetailIntent.UpdateLyrics -> updateLyrics(intent.lyrics)
             is SongDetailIntent.SaveChanges -> saveChanges()
             is SongDetailIntent.DiscardChanges -> discardChanges()
@@ -511,127 +546,11 @@ class SongDetailViewModel @AssistedInject constructor(
         }
     }
 
-    private fun updateTitle(title: String) {
-        val maxLength = 200
-        val trimmedTitle = title.take(maxLength)
+    private fun updateEditedField(raw: String, field: EditedField) {
+        val value = field.sanitize(raw)
         _uiState.update { state ->
-            state.copy(
-                editedTitle = trimmedTitle,
-                hasChanges = checkForChanges(state.copy(editedTitle = trimmedTitle))
-            )
-        }
-    }
-
-    private fun updateArtist(artist: String) {
-        val maxLength = 200
-        val trimmedArtist = artist.take(maxLength)
-        _uiState.update { state ->
-            state.copy(
-                editedArtist = trimmedArtist,
-                hasChanges = checkForChanges(state.copy(editedArtist = trimmedArtist))
-            )
-        }
-    }
-
-    private fun updateAlbum(album: String) {
-        val maxLength = 200
-        val trimmedAlbum = album.take(maxLength)
-        _uiState.update { state ->
-            state.copy(
-                editedAlbum = trimmedAlbum,
-                hasChanges = checkForChanges(state.copy(editedAlbum = trimmedAlbum))
-            )
-        }
-    }
-
-    private fun updateYear(year: String) {
-        val filteredYear = year.filter { it.isDigit() }.take(4)
-        _uiState.update { state ->
-            state.copy(
-                editedYear = filteredYear,
-                hasChanges = checkForChanges(state.copy(editedYear = filteredYear))
-            )
-        }
-    }
-
-    private fun updateGenre(genre: String) {
-        val maxLength = 100
-        val trimmedGenre = genre.take(maxLength)
-        _uiState.update { state ->
-            state.copy(
-                editedGenre = trimmedGenre,
-                hasChanges = checkForChanges(state.copy(editedGenre = trimmedGenre))
-            )
-        }
-    }
-
-    private fun updateAlbumArtist(albumArtist: String) {
-        val trimmed = albumArtist.take(MAX_TEXT_LENGTH)
-        _uiState.update { state ->
-            state.copy(
-                editedAlbumArtist = trimmed,
-                hasChanges = checkForChanges(state.copy(editedAlbumArtist = trimmed))
-            )
-        }
-    }
-
-    private fun updateTrackNumber(trackNumber: String) {
-        val filtered = trackNumber.filter { it.isDigit() || it == '/' }.take(7)
-        _uiState.update { state ->
-            state.copy(
-                editedTrackNumber = filtered,
-                hasChanges = checkForChanges(state.copy(editedTrackNumber = filtered))
-            )
-        }
-    }
-
-    private fun updateDiscNumber(discNumber: String) {
-        val filtered = discNumber.filter { it.isDigit() || it == '/' }.take(7)
-        _uiState.update { state ->
-            state.copy(
-                editedDiscNumber = filtered,
-                hasChanges = checkForChanges(state.copy(editedDiscNumber = filtered))
-            )
-        }
-    }
-
-    private fun updateComposer(composer: String) {
-        val trimmed = composer.take(MAX_TEXT_LENGTH)
-        _uiState.update { state ->
-            state.copy(
-                editedComposer = trimmed,
-                hasChanges = checkForChanges(state.copy(editedComposer = trimmed))
-            )
-        }
-    }
-
-    private fun updatePublisher(publisher: String) {
-        val trimmed = publisher.take(MAX_TEXT_LENGTH)
-        _uiState.update { state ->
-            state.copy(
-                editedPublisher = trimmed,
-                hasChanges = checkForChanges(state.copy(editedPublisher = trimmed))
-            )
-        }
-    }
-
-    private fun updateCopyright(copyright: String) {
-        val trimmed = copyright.take(MAX_TEXT_LENGTH)
-        _uiState.update { state ->
-            state.copy(
-                editedCopyright = trimmed,
-                hasChanges = checkForChanges(state.copy(editedCopyright = trimmed))
-            )
-        }
-    }
-
-    private fun updateComment(comment: String) {
-        val trimmed = comment.take(MAX_COMMENT_LENGTH)
-        _uiState.update { state ->
-            state.copy(
-                editedComment = trimmed,
-                hasChanges = checkForChanges(state.copy(editedComment = trimmed))
-            )
+            val next = field.write(state, value)
+            next.copy(hasChanges = checkForChanges(next))
         }
     }
 
@@ -1122,18 +1041,6 @@ class SongDetailViewModel @AssistedInject constructor(
     private companion object {
         /** `[ti:]` / `[ar:]` / `[al:]` 的上限，与歌曲信息输入框保持一致。 */
         const val MAX_METADATA_LENGTH = 200
-
-        /** 标签文本字段的上限；与 `[ti:]` 一样取 200，避免 ATOM 帧被无限长的输入撑大。 */
-        const val MAX_TEXT_LENGTH = 200
-
-        /** 备注允许长一些，它本来就是放说明性文字的地方。 */
-        const val MAX_COMMENT_LENGTH = 500
-
-        /** `3/12` 这类位置字符串的上限。 */
-        const val MAX_ORDINAL_LENGTH = 7
-
-        /** 流派字段的上限。 */
-        const val MAX_GENRE_LENGTH = 100
 
         /** `[00:12.34]` / `[1:02.5]` at the start of a line, stripped for display only. */
         val TimestampTag = Regex("\\[\\d{1,2}:\\d{1,2}(?:[.:]\\d{1,3})?]")

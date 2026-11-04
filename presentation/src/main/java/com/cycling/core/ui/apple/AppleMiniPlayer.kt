@@ -1,8 +1,8 @@
 package com.cycling.core.ui.apple
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,19 +25,23 @@ import androidx.compose.ui.unit.dp
 import com.cycling.core.ui.components.M3Artwork
 import com.cycling.core.ui.components.FlamingoIcon
 import com.cycling.presentation.R
+import com.kyant.backdrop.backdrops.LayerBackdrop
 
 /**
  * 迷你播放器，照 mini_player.xml 还原。
  *
  * 几何全部来自资源：高度 48dp、左右边距 16dp、内边距 16dp、封面 30dp（圆角 5dp）、
- * 控件 32dp、容器是**胶囊**（corner_radius_pill = 80dp）加 0.5dp 描边。
- * 底色用 `apple_material_background`（日间 #F5F5F7 / 夜间 #262628）—— 原实现是毛玻璃图层，
- * 这里落成实色，不引入 RenderEffect。
+ * 控件 32dp、容器是**胶囊**（corner_radius_pill = 80dp）。
+ * 底色是 `drawBackdrop` 的液态玻璃（`vibrancy → blur(2dp) → lens(24dp, 24dp)` +
+ * 高光 / 投影 / 内阴影，表面 52% 材质色），与底栏共用 `liquidBottomBar`。
+ * 边缘不画 `border`：高光和投影已经是那道轮廓，再描一条会变成双线。
+ * backdrop 由调用方（根布局）建好传进来 —— 记录范围要覆盖页面内容，不能包含这块玻璃本身。
  *
  * 注意：原布局里**没有进度条**，只有三段文本与两个 32dp 控件，所以这里也不放。
  */
 @Composable
 fun AppleMiniPlayer(
+    backdrop: LayerBackdrop,
     artwork: String?,
     title: String,
     subtitle: String,
@@ -52,6 +57,8 @@ fun AppleMiniPlayer(
 ) {
     val colors = AppleTheme.colors
     val shape = RoundedCornerShape(AppleDims.cornerPill)
+    val interaction = remember { MutableInteractionSource() }
+    val pressProgress = rememberGlassPressProgress(interaction)
 
     Row(
         modifier = modifier
@@ -59,11 +66,10 @@ fun AppleMiniPlayer(
             .padding(horizontal = AppleDims.miniPlayerMargin)
             .height(AppleDims.miniPlayerHeight)
             .then(barModifier)
-            .clip(shape)
-            // 玻璃胶囊：iOS 迷你播放器是半透明材质，内容从下方透出。
-            .background(colors.glass)
+            // 玻璃胶囊：与底栏同一层材质，见 `liquidBottomBar`；按下时整条轻轻鼓起来。
+            .liquidBottomBar(backdrop = backdrop, shape = shape, pressProgress = pressProgress)
             .border(AppleDims.hairline, colors.materialStroke, shape)
-            .applePress(onClick)
+            .applePress(onClick = onClick, interaction = interaction)
             .padding(start = AppleDims.padding, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -122,7 +128,7 @@ private fun MiniPlayerButton(
         modifier = Modifier
             .size(AppleDims.miniPlayerButton)
             .clip(RoundedCornerShape(AppleDims.cornerM))
-            .applePress(onClick),
+            .applePress(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
         FlamingoIcon(

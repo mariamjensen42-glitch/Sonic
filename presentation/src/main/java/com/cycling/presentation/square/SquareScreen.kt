@@ -58,7 +58,7 @@ import java.util.Locale
  */
 @Composable
 fun SquareScreen(
-    onNavigateBack: () -> Unit,
+    onNavigateBack: (() -> Unit)? = null,
     onNavigateToDetail: (Screen.SquareDetail) -> Unit,
     viewModel: SquareViewModel = hiltViewModel(),
     bottomPadding: Dp = 0.dp

@@ -91,13 +91,13 @@ presentation/src/main/java/com/cycling/
 
 | 领域 | 选型 |
 | --- | --- |
-| 语言 | Kotlin 2.3.0（jvmToolchain 17） |
+| 语言 | Kotlin 2.4.10（jvmToolchain 17） |
 | UI | Jetpack Compose（BOM `2026.09.00`）+ Material 3 Expressive `1.5.0-alpha29` |
 | 导航 | Navigation 3（`androidx.navigation3`）+ `@Serializable` 类型安全路由 |
 | 播放 | Media3 ExoPlayer 1.9.0 + MediaSessionService |
 | 数据库 | Room 2.7.1 |
 | 偏好 | DataStore Preferences |
-| 依赖注入 | Hilt 2.59.2 + KSP 2.3.8 |
+| 依赖注入 | Hilt 2.60.1 + KSP 2.3.13 |
 | 图片 | Coil 3.1.0 |
 | 标签 | jaudiotagger 3.0.1 |
 | 取色 | palette-ktx |

@@ -21,25 +21,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.ListItem
 import androidx.compose.material3.LoadingIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
-import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.widget.Toast
@@ -58,8 +43,8 @@ import com.cycling.core.ui.apple.AppleChip
 import com.cycling.core.ui.apple.AppleTextAction
 import com.cycling.core.ui.apple.appleBottomBarClearance
 import com.cycling.core.ui.apple.AppleDims
-import com.cycling.core.ui.apple.AppleIconButton
 import com.cycling.core.ui.apple.AppleLargeListRow
+import com.cycling.core.ui.apple.AppleGlassCircleButton
 import com.cycling.core.ui.apple.AppleLargeTitle
 import com.cycling.core.ui.apple.AppleSearchField
 import com.cycling.core.ui.apple.AppleSongRow
@@ -137,7 +122,7 @@ fun SearchScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppleTheme.colors.background)
+            .background(AppleTheme.colors.pageBackground)
             .statusBarsPadding()
     ) {
         Row(
@@ -146,10 +131,12 @@ fun SearchScreen(
                 .height(44.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppleIconButton(
+            AppleGlassCircleButton(
+                elevated = true,
                 icon = SymbolIconName.ArrowBack,
                 contentDescription = stringResource(R.string.search_back_desc),
                 onClick = onNavigateBack,
+                modifier = Modifier.padding(start = 4.dp),
                 tint = AppleTheme.colors.key
             )
         }
@@ -164,7 +151,7 @@ fun SearchScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(AppleTheme.colors.background)
+                        .background(AppleTheme.colors.pageBackground)
                         .padding(
                             horizontal = AppleDims.padding,
                             vertical = 8.dp
@@ -644,7 +631,7 @@ private fun OnlineSongRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .applePress(onClick)
+            .applePress(onClick = onClick)
             .padding(horizontal = AppleDims.padding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -750,7 +737,7 @@ private fun LyricsMatchRow(match: LyricsMatch, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .applePress(onClick)
+            .applePress(onClick = onClick)
             .padding(horizontal = AppleDims.padding, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

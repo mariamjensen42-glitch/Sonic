@@ -18,6 +18,11 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
  * 注意 media3 1.9.0 的 `buildAudioSink` 是 **3 个参数**（`enableFloatOutput`、
  * `enableAudioOutputPlaybackParameters`）；早期版本多一个 `enableOffload`，沿用旧签名会直接编译失败。
  *
+ * `enableFloatOutput` 这个入参就是 `setEnableAudioFloatOutput(true)` 的结果，本项目不走那个开关：
+ * 浮点输出是用户设置项，值在播放器创建时从 [floatOutput] 读。打开后 AudioSink 用
+ * `ENCODING_PCM_FLOAT` 建 AudioTrack，均衡器与律动分析两个处理器本来就支持 `PCM_FLOAT`，
+ * 全程不会掉回 16 位。sink 只在播放器构建时建一次，所以**改设置要重启应用**。
+ *
  * `setAudioProcessors` 内部会包成 `DefaultAudioProcessorChain`，其中已经追加了跳过静音与倍速
  * 处理，所以接上均衡器不会丢掉 Sonic 已有的 `setSkipSilence` / 倍速能力。处理链只在 PCM
  * 播放时生效（透传 / 离屏解码不经过这里），这与 ExoPlayer 的既有约束一致。
@@ -26,7 +31,8 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 @OptIn(UnstableApi::class)
 class SonicRenderersFactory(
     context: Context,
-    private val audioProcessors: Array<AudioProcessor>
+    private val audioProcessors: Array<AudioProcessor>,
+    private val floatOutput: () -> Boolean = { false }
 ) : DefaultRenderersFactory(context) {
 
     @OptIn(UnstableApi::class)
@@ -35,7 +41,7 @@ class SonicRenderersFactory(
         enableFloatOutput: Boolean,
         enableAudioOutputPlaybackParams: Boolean
     ): AudioSink = DefaultAudioSink.Builder(context)
-        .setEnableFloatOutput(enableFloatOutput)
+        .setEnableFloatOutput(enableFloatOutput || floatOutput())
         .setEnableAudioOutputPlaybackParameters(enableAudioOutputPlaybackParams)
         .setAudioProcessors(audioProcessors)
         .build()

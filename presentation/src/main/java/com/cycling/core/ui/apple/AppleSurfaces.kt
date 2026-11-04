@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalFoundationStyleApi::class)
+
 package com.cycling.core.ui.apple
 
 import androidx.compose.foundation.background
@@ -18,6 +20,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
+import androidx.compose.foundation.style.Style
+import androidx.compose.foundation.style.rememberUpdatedStyleState
+import androidx.compose.foundation.style.styleable
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -89,6 +95,8 @@ fun AppleSheet(
         onDismissRequest = onDismiss,
         modifier = modifier,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        // 面板用自己的窗口，底下是 scrim 而不是壁纸层 —— 底色必须是实色，
+        // 半透明会透出那层黑，观感发脏。
         containerColor = colors.background,
         contentColor = colors.label,
         scrimColor = Color.Black.copy(alpha = 0.4f),
@@ -135,16 +143,16 @@ fun AppleSheetTitle(
 fun AppleSheetRow(
     title: String,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val colors = AppleTheme.colors
     val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction)
     Row(
         modifier = modifier
-            .fillMaxWidth()
             .then(
                 if (onClick != null) {
                     Modifier.clickable(
@@ -156,31 +164,14 @@ fun AppleSheetRow(
                     Modifier
                 }
             )
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .styleable(styleState, AppleStyles.sheetRow, style),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (leading != null) {
             leading()
             Spacer(modifier = Modifier.width(12.dp))
         }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = AppleType.body,
-                color = colors.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = AppleType.footnote,
-                    color = colors.secondaryLabel,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        AppleRowText(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
         if (trailing != null) {
             Spacer(modifier = Modifier.width(12.dp))
             trailing()
@@ -195,32 +186,31 @@ fun AppleChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     enabled: Boolean = true
 ) {
     val colors = AppleTheme.colors
-    val background = when {
-        !enabled -> colors.fill.copy(alpha = 0.5f)
-        selected -> colors.label
-        else -> colors.fill
-    }
+    // 前景色仍在这里算：Style 的 contentColor 要靠样式继承下传，本轮没打开那个开关
+    // （见 AppleStyles.kt 末尾）。容器外观（底色 / 圆角 / 高度 / 内边距）在 style 里。
     val foreground = when {
         !enabled -> colors.tertiaryLabel
         selected -> colors.background
         else -> colors.label
     }
     val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction) {
+        it.isEnabled = enabled
+        it.isSelected = selected
+    }
     Box(
         modifier = modifier
-            .height(32.dp)
-            .clip(CircleShape)
-            .background(background)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled,
                 onClick = onClick
             )
-            .padding(horizontal = 14.dp),
+            .styleable(styleState, AppleStyles.chip, style),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -232,30 +222,34 @@ fun AppleChip(
     }
 }
 
-/** 胶囊动作按钮：实心为品牌红，否则为三级填充。高度取详情页动作条的 40dp。 */@Composable
+/** 胶囊动作按钮：实心为品牌红，否则为三级填充。高度取详情页动作条的 40dp。 */
+@Composable
 fun AppleActionButton(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     filled: Boolean = true,
     enabled: Boolean = true,
     icon: SymbolIconName? = null
 ) {
     val colors = AppleTheme.colors
     val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction) { it.isEnabled = enabled }
     val foreground = if (filled) OnBrandLabel else colors.label
     Row(
         modifier = modifier
-            .height(AppleDims.actionHeight)
-            .clip(CircleShape)
-            .background(if (filled) colors.systemRed else colors.fill)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled,
                 onClick = onClick
             )
-            .padding(horizontal = 20.dp),
+            .styleable(
+                styleState,
+                if (filled) AppleStyles.actionFilled else AppleStyles.actionTonal,
+                style
+            ),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {

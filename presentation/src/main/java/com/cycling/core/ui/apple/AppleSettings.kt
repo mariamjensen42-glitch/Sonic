@@ -143,7 +143,7 @@ private fun AppleSettingsRowLayout(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .then(if (onClick != null) Modifier.applePress(onClick) else Modifier)
+            .then(if (onClick != null) Modifier.applePress(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {

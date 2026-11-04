@@ -4,10 +4,14 @@ import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.cycling.data.player.PlayerManager
+import com.cycling.domain.repository.SettingsRepository
 import com.cycling.domain.repository.SongRepository
 import com.cycling.domain.usecase.ScanMusicUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
@@ -25,8 +29,21 @@ import javax.inject.Inject
 class MainViewModel @Inject constructor(
     private val playerManager: PlayerManager,
     private val songRepository: SongRepository,
-    private val scanMusicUseCase: ScanMusicUseCase
+    private val scanMusicUseCase: ScanMusicUseCase,
+    settingsRepository: SettingsRepository
 ) : ViewModel() {
+
+    /**
+     * 主题的两个外观开关。
+     *
+     * 只有 `SonicTheme` 读它们，但它们决定的是整个应用的外观，放在这个**应用级** ViewModel 里
+     * 才不会随任何一个页面一起销毁 —— 从设置页改完退回来，主题不该闪一下再变。
+     */
+    val wallpaperTint: StateFlow<Boolean> = settingsRepository.wallpaperTintEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    val wallpaperMaterial: StateFlow<Boolean> = settingsRepository.wallpaperMaterialEnabled
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     /** 正在跑的那次扫描；同一时刻只允许一次，两次扫描互相剪枝会把库扫乱。 */
     private var scanJob: Job? = null

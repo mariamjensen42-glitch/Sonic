@@ -77,6 +77,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.cycling.core.ui.components.FlamingoIcon
+import com.cycling.core.ui.components.HiResBadgeOverlay
 import com.cycling.core.ui.components.M3Artwork
 import com.cycling.core.ui.components.SonGlyph
 import com.cycling.core.ui.theme.LocalSonExtendedColors
@@ -608,25 +609,45 @@ private fun ArtworkPage(
                     .sharedArtwork(sharedScope, animatedScope)
                     .onGloballyPositioned { coords -> transition?.recordCover(coords.rootRect()) }
             ) {
-                M3Artwork(
-                    artwork = song?.albumArt,
-                    placeholderGlyph = SonGlyph.Music,
-                    shape = coverShape,
-                    contentDescription = song?.title,
-                    // 阴影和封面必须写在**同一个 layer**：分开两层时暂停回缩只缩内容，
-                    // 阴影仍按未缩放的方框落笔，看起来就是封面外面套了一圈"框"。
+                // 缩放层提到封面与小金标的外面：暂停回缩时标要和封面一起缩，否则它会在
+                // 缩小的封面外面浮着。阴影仍只挂在封面上（见下面的注释）。
+                Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .graphicsLayer {
                             scaleX = scale
                             scaleY = scale
-                            if (uiState.isPlaying) {
-                                shadowElevation = coverShadowPx
-                                shape = coverShape
-                                clip = false
-                            }
                         }
-                )
+                ) {
+                    M3Artwork(
+                        artwork = song?.albumArt,
+                        placeholderGlyph = SonGlyph.Music,
+                        shape = coverShape,
+                        contentDescription = song?.title,
+                        // 阴影和封面必须写在**同一个 layer**：分开两层时暂停回缩只缩内容，
+                        // 阴影仍按未缩放的方框落笔，看起来就是封面外面套了一圈"框"。
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                if (uiState.isPlaying) {
+                                    shadowElevation = coverShadowPx
+                                    shape = coverShape
+                                    clip = false
+                                }
+                            }
+                    )
+
+                    // Salt 的「自定义小金标」：贴在封面左下角，只在方形封面页出现。
+                    // 纯装饰，不读位深/采样率 —— 标上去的是用户的选择，不是音质结论。
+                    // 内边距取 16dp：封面圆角是 28dp，8dp 时标的左下角会落在被切掉的那块圆角上。
+                    HiResBadgeOverlay(
+                        badge = uiState.hiResBadge,
+                        customUri = uiState.hiResBadgeCustomUri,
+                        modifier = Modifier
+                            .align(Alignment.BottomStart)
+                            .padding(SonSpacing.medium)
+                    )
+                }
             }
         }
 

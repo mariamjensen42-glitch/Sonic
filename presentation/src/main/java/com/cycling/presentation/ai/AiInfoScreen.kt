@@ -55,7 +55,7 @@ fun AiInfoScreen(
     }
 
     Scaffold(
-        containerColor = AppleTheme.colors.background,
+        containerColor = AppleTheme.colors.pageBackground,
         topBar = {
             // 阅读页的标题时刻：AI 解读是标题，被解读的对象是副标题。
             AppleTopBar(

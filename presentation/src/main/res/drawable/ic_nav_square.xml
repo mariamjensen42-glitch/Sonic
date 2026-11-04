@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 广场 tab：SF `square.grid.2x2` 的轮廓（Apple Music「浏览」那颗）。
+     约定同 ic_flamingo_*：只描边、2.0 圆头、viewport 收到图形包围盒（含描边），
+     颜色写 #FF000000 当占位，实际由 Icon 的 tint 决定。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18.8dp"
+    android:height="18.8dp"
+    android:viewportWidth="18.8"
+    android:viewportHeight="18.8">
+    <path
+        android:pathData="M3.2 1 H6.2 A2.2 2.2 0 0 1 8.4 3.2 V6.2 A2.2 2.2 0 0 1 6.2 8.4 H3.2 A2.2 2.2 0 0 1 1 6.2 V3.2 A2.2 2.2 0 0 1 3.2 1 Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12.6 1 H15.6 A2.2 2.2 0 0 1 17.8 3.2 V6.2 A2.2 2.2 0 0 1 15.6 8.4 H12.6 A2.2 2.2 0 0 1 10.4 6.2 V3.2 A2.2 2.2 0 0 1 12.6 1 Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M3.2 10.4 H6.2 A2.2 2.2 0 0 1 8.4 12.6 V15.6 A2.2 2.2 0 0 1 6.2 17.8 H3.2 A2.2 2.2 0 0 1 1 15.6 V12.6 A2.2 2.2 0 0 1 3.2 10.4 Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M12.6 10.4 H15.6 A2.2 2.2 0 0 1 17.8 12.6 V15.6 A2.2 2.2 0 0 1 15.6 17.8 H12.6 A2.2 2.2 0 0 1 10.4 15.6 V12.6 A2.2 2.2 0 0 1 12.6 10.4 Z"
+        android:strokeColor="#FF000000"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
 import com.cycling.core.ui.apple.AppleMiniPlayer
 import com.cycling.domain.model.Song
+import com.kyant.backdrop.backdrops.LayerBackdrop
 
 /**
  * 迷你播放器：把 [Song] 映射到 Apple 样式的胶囊播放条。
@@ -18,6 +19,7 @@ import com.cycling.domain.model.Song
  */
 @Composable
 fun MiniPlayer(
+    backdrop: LayerBackdrop,
     currentSong: Song?,
     isPlaying: Boolean,
     onPlayPause: () -> Unit,
@@ -31,6 +33,7 @@ fun MiniPlayer(
     val transition = LocalPlayerArtworkTransition.current
 
     AppleMiniPlayer(
+        backdrop = backdrop,
         artwork = currentSong.albumArt,
         title = currentSong.title,
         subtitle = currentSong.artist,

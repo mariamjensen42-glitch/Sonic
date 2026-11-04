@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 发现 tab：SF `safari`（指南针）的轮廓。
+     约定同 ic_flamingo_*：只描边、2.0 圆头、viewport 收到图形包围盒（含描边），
+     颜色写 #FF000000 当占位，实际由 Icon 的 tint 决定。指针是实心菱形，与 SF 一致。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <group android:translateX="-2" android:translateY="-2">
+        <path
+            android:pathData="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M15.9 8.1 13 11 8.1 15.9 11 13Z"
+            android:fillColor="#FF000000" />
+    </group>
+</vector>

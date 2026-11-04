@@ -1,11 +1,12 @@
 package com.cycling.core.ui.apple
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material3.Text
@@ -39,7 +40,6 @@ fun AppleTopBar(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .background(AppleTheme.colors.background)
             .statusBarsPadding()
     ) {
         if (onNavigateBack != null) {
@@ -49,11 +49,13 @@ fun AppleTopBar(
                     .height(44.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AppleIconButton(
+                AppleGlassCircleButton(
+                    elevated = true,
                     icon = backIcon,
                     contentDescription = backContentDescription,
                     onClick = onNavigateBack,
-                    tint = AppleTheme.colors.key
+                    modifier = Modifier.padding(start = 4.dp),
+                    tint = AppleTheme.colors.label
                 )
             }
         }
@@ -64,45 +66,67 @@ fun AppleTopBar(
 /**
  * 紧凑导航栏：44dp 高、返回键在左、标题居中 17sp、动作在右。
  *
- * 用于编辑类与二级页面（歌曲详情、歌词信息）—— 这些页面主体已经是内容本身，
+ * 用于编辑类与二级页面（歌曲详情、歌词信息、全部歌曲）—— 这些页面主体已经是内容本身，
  * 再放一个 34sp 的大标题就是重复。
+ *
+ * [subtitle] 非空时标题下方补一行 caption1（如"123 首歌曲"），此时高度按内容自然撑开，
+ * 最小仍是 44dp。
  */
 @Composable
 fun AppleCompactBar(
     title: String,
     modifier: Modifier = Modifier,
+    subtitle: String? = null,
     onNavigateBack: (() -> Unit)? = null,
     backContentDescription: String? = null,
+    /** 返回键字形：多选态常换成关闭图标。 */
+    backIcon: SymbolIconName = SymbolIconName.ArrowBack,
     actions: @Composable () -> Unit = {}
 ) {
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(AppleTheme.colors.background)
             .statusBarsPadding()
-            .height(44.dp)
+            .heightIn(min = 44.dp)
     ) {
         if (onNavigateBack != null) {
-            AppleIconButton(
-                icon = SymbolIconName.ArrowBack,
+            AppleGlassCircleButton(
+                elevated = true,
+                icon = backIcon,
                 contentDescription = backContentDescription,
                 onClick = onNavigateBack,
-                tint = AppleTheme.colors.key,
-                modifier = Modifier.align(Alignment.CenterStart)
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .padding(start = 4.dp),
+                tint = AppleTheme.colors.label
             )
         }
-        Text(
-            text = title,
-            style = AppleType.headline,
-            color = AppleTheme.colors.label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
+        Column(
             modifier = Modifier
                 .align(Alignment.Center)
-                .padding(horizontal = 56.dp)
-        )
+                .padding(horizontal = 56.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(
+                text = title,
+                style = AppleType.headline,
+                color = AppleTheme.colors.label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = AppleType.caption1,
+                    color = AppleTheme.colors.secondaryLabel,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
         Row(
             modifier = Modifier.align(Alignment.CenterEnd),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             actions()

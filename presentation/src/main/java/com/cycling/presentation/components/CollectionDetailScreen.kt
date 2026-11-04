@@ -378,7 +378,7 @@ fun CollectionDetailScreen(
         }
 
         Scaffold(
-            containerColor = AppleTheme.colors.background,
+            containerColor = AppleTheme.colors.pageBackground,
             // 内容自行处理状态栏：顶栏透明，封面必须一路铺到屏幕顶端，
             // 若沿用 Scaffold 默认的 contentWindowInsets，内容区会被下推一个状态栏高度，
             // 封面底部就会露出等高的空白带。
@@ -823,7 +823,7 @@ fun CollectionActions(
                 .height(AppleDims.actionHeight)
                 .clip(RoundedCornerShape(AppleDims.cornerPill))
                 .background(colors.systemRed)
-                .applePress(onPlayAll),
+                .applePress(onClick = onPlayAll),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -849,7 +849,7 @@ fun CollectionActions(
                 .height(AppleDims.actionHeight)
                 .clip(RoundedCornerShape(AppleDims.cornerPill))
                 .background(containerColor)
-                .applePress(onShuffle),
+                .applePress(onClick = onShuffle),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -874,7 +874,7 @@ fun CollectionActions(
                     .size(AppleDims.actionHeight)
                     .clip(CircleShape)
                     .background(containerColor)
-                    .applePress(onAddToPlaylist),
+                    .applePress(onClick = onAddToPlaylist),
                 contentAlignment = Alignment.Center
             ) {
                 M3SymbolIcon(

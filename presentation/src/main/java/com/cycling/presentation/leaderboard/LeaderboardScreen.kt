@@ -21,15 +21,12 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +45,7 @@ import com.cycling.core.ui.components.M3Artwork
 import com.cycling.core.ui.apple.AppleTheme
 import com.cycling.core.ui.apple.AppleType
 import com.cycling.core.ui.apple.AppleChip
+import com.cycling.core.ui.apple.AppleGlassCircleButton
 import com.cycling.core.ui.apple.AppleTopBar
 import com.cycling.core.ui.components.M3SymbolIcon
 import com.cycling.core.ui.components.SymbolIconName
@@ -103,13 +101,13 @@ fun LeaderboardScreen(
                 onNavigateBack = { viewModel.handleIntent(LeaderboardIntent.NavigateBack) },
                 backContentDescription = stringResource(R.string.leaderboard_back),
                 actions = {
-                    IconButton(onClick = { viewModel.handleIntent(LeaderboardIntent.NavigateToStats) }) {
-                    M3SymbolIcon(
-                    name = SymbolIconName.BarChart,
-                    filled = false,
-                    contentDescription = stringResource(R.string.stats_title)
+                    AppleGlassCircleButton(
+                        elevated = true,
+                        icon = SymbolIconName.BarChart,
+                        contentDescription = stringResource(R.string.stats_title),
+                        onClick = { viewModel.handleIntent(LeaderboardIntent.NavigateToStats) },
+                        tint = AppleTheme.colors.key
                     )
-                    }
                 }
             )
         }

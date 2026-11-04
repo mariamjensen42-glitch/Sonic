@@ -66,6 +66,27 @@ class SettingsRepositoryImpl @Inject constructor(
         context.settingsDataStore.edit { it[PLAYER_SPECTRUM_KEY] = enabled }
     }
 
+    override val floatOutputEnabled: Flow<Boolean> =
+        context.settingsDataStore.data.map { it[FLOAT_OUTPUT_KEY] ?: false }
+
+    override suspend fun setFloatOutputEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { it[FLOAT_OUTPUT_KEY] = enabled }
+    }
+
+    override val wallpaperTintEnabled: Flow<Boolean> =
+        context.settingsDataStore.data.map { it[WALLPAPER_TINT_KEY] ?: false }
+
+    override suspend fun setWallpaperTintEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { it[WALLPAPER_TINT_KEY] = enabled }
+    }
+
+    override val wallpaperMaterialEnabled: Flow<Boolean> =
+        context.settingsDataStore.data.map { it[WALLPAPER_MATERIAL_KEY] ?: false }
+
+    override suspend fun setWallpaperMaterialEnabled(enabled: Boolean) {
+        context.settingsDataStore.edit { it[WALLPAPER_MATERIAL_KEY] = enabled }
+    }
+
     override val rememberPlaybackPosition: Flow<Boolean> =
         context.settingsDataStore.data.map { it[REMEMBER_POSITION_KEY] ?: true }
 
@@ -212,6 +233,9 @@ class SettingsRepositoryImpl @Inject constructor(
         private val PLAYBACK_SPEED_KEY = stringPreferencesKey("playback_speed")
         private val SKIP_SILENCE_KEY = booleanPreferencesKey("skip_silence")
         private val PLAYER_SPECTRUM_KEY = booleanPreferencesKey("player_spectrum_enabled")
+        private val FLOAT_OUTPUT_KEY = booleanPreferencesKey("float_output_enabled")
+        private val WALLPAPER_TINT_KEY = booleanPreferencesKey("wallpaper_tint_enabled")
+        private val WALLPAPER_MATERIAL_KEY = booleanPreferencesKey("wallpaper_material_enabled")
         private val REMEMBER_POSITION_KEY = booleanPreferencesKey("remember_playback_position")
         private val AUDIO_FADE_DURATION_KEY = longPreferencesKey("audio_fade_duration_ms")
         private val REPLAY_GAIN_KEY = booleanPreferencesKey("replay_gain_enabled")

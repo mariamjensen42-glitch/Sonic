@@ -219,7 +219,7 @@ fun MeloXPlaylistBackdrop(
                     Brush.verticalGradient(
                         0f to Color.Transparent,
                         0.55f to Color.Transparent,
-                        1f to AppleTheme.colors.background.copy(alpha = 0.92f)
+                        1f to AppleTheme.colors.pageBackground.copy(alpha = 0.92f)
                     )
                 )
         )
@@ -344,7 +344,7 @@ fun MeloXPlaylistHero(
                         .height(PlayPillHeight)
                         .clip(RoundedCornerShape(PlayPillRadius))
                         .background(pillSurface)
-                        .applePress(onPlay),
+                        .applePress(onClick = onPlay),
                     contentAlignment = Alignment.Center
                 ) {
                     Row(
@@ -446,7 +446,7 @@ fun MeloXPlaylistDescription(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier
                 .fillMaxWidth()
-                .applePress(onToggle)
+                .applePress(onClick = onToggle)
         )
     }
 }

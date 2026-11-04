@@ -37,7 +37,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cycling.core.ui.apple.AppleAlphabetIndex
 import com.cycling.core.ui.apple.AppleDims
-import com.cycling.core.ui.apple.AppleIconButton
 import com.cycling.core.ui.apple.AppleLargeTitle
 import com.cycling.core.ui.apple.AppleTheme
 import com.cycling.core.ui.apple.AppleType
@@ -146,7 +145,7 @@ fun HomeScreen(
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.background)
+            .background(colors.pageBackground)
             // 大标题自己不吃 inset，这里补回状态栏高度。
             .statusBarsPadding()
     ) {
@@ -162,16 +161,7 @@ fun HomeScreen(
             ) {
                 item(key = "title") {
                     AppleLargeTitle(
-                        title = stringResource(R.string.mymusic_all_songs_label),
-                        actions = {
-                            AppleIconButton(
-                                icon = SymbolIconName.Settings,
-                                contentDescription = stringResource(R.string.home_settings_desc),
-                                onClick = {
-                                    viewModel.handleIntent(HomeIntent.NavigateToSettings)
-                                }
-                            )
-                        }
+                        title = stringResource(R.string.mymusic_all_songs_label)
                     )
                 }
 

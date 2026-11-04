@@ -29,6 +29,36 @@ interface SettingsRepository {
     val playerSpectrumEnabled: Flow<Boolean>
     suspend fun setPlayerSpectrumEnabled(enabled: Boolean)
 
+    /**
+     * 32 位浮点输出（Salt 的「浮点比特解码」）。
+     *
+     * 打开后 Media3 的 AudioSink 用 `ENCODING_PCM_FLOAT` 建 AudioTrack，PCM 全程留在浮点域，
+     * 不再每个采样回落到 16 位整型。**只在播放器创建时生效**：AudioSink 是
+     * `DefaultRenderersFactory.buildAudioSink` 建出来的，ExoPlayer 没有运行时换 sink 的入口，
+     * 所以改完要重启应用（设置页的副标题写明了这一点）。
+     */
+    val floatOutputEnabled: Flow<Boolean>
+    suspend fun setFloatOutputEnabled(enabled: Boolean)
+
+    /**
+     * 主题配色是否由系统壁纸推导（Salt 的「主题系统壁纸染色」）。
+     *
+     * 与 Android 12+ 的 `dynamicLightColorScheme` 不是同一件事：那条路只能用系统算好的
+     * 几个色相，走到哪算哪；这里取壁纸的主色当种子，重新跑一遍本项目的 `SonTonalScheme`，
+     * 因此低版本（minSdk 30）也有，且色阶关系与品牌色路径完全一致。
+     */
+    val wallpaperTintEnabled: Flow<Boolean>
+    suspend fun setWallpaperTintEnabled(enabled: Boolean)
+
+    /**
+     * 壁纸材质（Salt 的「Salt UI 材质 / 高级感壁纸效果」）。
+     *
+     * 打开后整页铺一层模糊过的壁纸，页面底色转为半透明压在它上面。默认关：底色一旦半透明，
+     * 任何没被这一层覆盖到的区域（第三方系统弹层、分屏）都会露出壁纸，观感就不再可控。
+     */
+    val wallpaperMaterialEnabled: Flow<Boolean>
+    suspend fun setWallpaperMaterialEnabled(enabled: Boolean)
+
     val rememberPlaybackPosition: Flow<Boolean>
     suspend fun setRememberPlaybackPosition(enabled: Boolean)
 

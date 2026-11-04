@@ -37,16 +37,32 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        // core/ui/apple 的组件把 `Style` 暴露成公开参数（`style: Style = Style`），
+        // 而 Style / styleable 都还带 ExperimentalFoundationStyleApi。按 Kotlin 的 opt-in 传播规则，
+        // 拿到这个参数的调用方也要 opt-in —— 逐个文件写 @file:OptIn 只是噪声，
+        // 这里对 presentation 模块整体开启（Styles API 就是本模块 UI 层的基础设施）。
+        optIn.add("androidx.compose.foundation.style.ExperimentalFoundationStyleApi")
+    }
+}
+
 dependencies {
     implementation(project(":domain"))
     
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
     implementation(platform(libs.androidx.compose.bom))
+    // Styles API（androidx.compose.foundation.style.*）随 foundation 发布。
+    // 虽然经 material3 传递可见，但 core/ui/apple 直接依赖它的 Style/styleable，显式声明。
+    implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
+    // Kyant Backdrop 2.0.1（KMP 的 Android AAR）。用 api 是因为 :app 的根布局要自己建
+    // `rememberLayerBackdrop` 并把它传给底栏 / 迷你播放器，需要使用库的类型。
+    api(libs.backdrop)
     
     implementation(libs.kotlinx.serialization.core)
 

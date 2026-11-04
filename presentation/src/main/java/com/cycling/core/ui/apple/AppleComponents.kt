@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalFoundationStyleApi::class)
+
 package com.cycling.core.ui.apple
 
 import androidx.compose.foundation.background
@@ -19,6 +21,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.style.ExperimentalFoundationStyleApi
+import androidx.compose.foundation.style.Style
+import androidx.compose.foundation.style.rememberUpdatedStyleState
+import androidx.compose.foundation.style.styleable
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -26,9 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,16 +47,60 @@ import com.cycling.core.ui.components.SymbolIconName
 /*
  * Apple Music 组件集。与 Material 组件不通用：这里的间距、圆角、字阶、按压反馈
  * 全部走 AppleTheme 令牌，不要混用 MaterialTheme 的取值。
+ *
+ * 容器外观（尺寸 / 形状 / 内边距 / 背景 / 按压态）集中在 AppleStyles，组件只负责内容：
+ * `Modifier.styleable(styleState, AppleStyles.xxx, style)`，`style` 参数供调用方覆盖。
  */
 
-/** Apple 式按压：无涟漪，按下时铺一层 fill 色。 */
+/**
+ * Apple 式按压：无涟漪，按下时铺一层 `fill`。
+ *
+ * 按压态由 [AppleStyles.pressedFill] 在绘制阶段解析 —— 不再 `collectIsPressedAsState`，
+ * 按下不会引起调用处重组。给还没有独立 `style` 参数的表面用（页面级的一次性容器）；
+ * 有 `style: Style = Style` 参数的组件请直接 `styleable(styleState, AppleStyles.xxx, style)`。
+ *
+ * [interaction] 传进来时外部可以拿同一份按压态驱动液态玻璃的 `pressProgress`
+ * （见 [rememberGlassPressProgress]）。
+ */
 @Composable
-internal fun Modifier.applePress(onClick: () -> Unit): Modifier {
-    val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
+internal fun Modifier.applePress(
+    interaction: MutableInteractionSource = remember { MutableInteractionSource() },
+    onClick: () -> Unit
+): Modifier {
+    val styleState = rememberUpdatedStyleState(interaction)
     return this
-        .background(if (pressed) AppleTheme.colors.fill else Color.Transparent)
         .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+        .styleable(styleState, AppleStyles.pressedFill)
+}
+
+/** 行内主副标题：标题单行省略 + 可选 13sp 副标题，Apple 各类行组件共用。 */
+@Composable
+internal fun AppleRowText(
+    title: String,
+    subtitle: String?,
+    modifier: Modifier = Modifier,
+    titleStyle: TextStyle = AppleType.body,
+    titleColor: Color? = null
+) {
+    val colors = AppleTheme.colors
+    Column(modifier = modifier) {
+        Text(
+            text = title,
+            style = titleStyle,
+            color = titleColor ?: colors.label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = AppleType.footnote,
+                color = colors.secondaryLabel,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
 }
 
 /** 行尾尖括号，list_action_icon_width = 26dp。 */
@@ -81,17 +133,35 @@ fun AppleGlassCircleButton(
     size: Dp = 44.dp,
     iconSize: Dp = 22.dp,
     glassAlpha: Float = 1f,
+    /**
+     * 顶栏用：**不透明**托底 + 轻投影。
+     *
+     * 默认托底是半透明的（压在封面上的歌单页要它能透），叠在纯色顶栏上会直接隐形。
+     * 打开这里就换成实色圆片 —— 没有描边，靠投影和底色差异浮起来，和设计稿一致。
+     */
+    elevated: Boolean = false,
     enabled: Boolean = true
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val base = glassSurfaceFor(tint)
-    val alpha = (base.alpha * (if (pressed) 1.35f else 1f) * glassAlpha).coerceIn(0f, 1f)
+    val alpha = when {
+        elevated -> if (pressed) 1f else 0.96f
+        else -> (glassSurfaceFor(tint).alpha * (if (pressed) 1.35f else 1f) * glassAlpha)
+            .coerceIn(0f, 1f)
+    }
+    val surface = if (elevated) elevationSurface() else glassSurfaceFor(tint)
     Box(
         modifier = modifier
             .size(size)
+            .then(
+                if (elevated) {
+                    Modifier.shadow(3.dp, CircleShape, clip = false, ambientColor = Color.Black, spotColor = Color.Black)
+                } else {
+                    Modifier
+                }
+            )
             .clip(CircleShape)
-            .background(base.copy(alpha = alpha))
+            .background(surface.copy(alpha = alpha))
             .clickable(
                 enabled = enabled,
                 interactionSource = interaction,
@@ -111,6 +181,11 @@ fun AppleGlassCircleButton(
     }
 }
 
+/** 顶栏圆钮的实底：浅色主题取纯白（压在 #F5F5F7 上能看出圆），深色主题取比页面亮一档的灰。 */
+@Composable
+private fun elevationSurface(): Color =
+    if (AppleTheme.colors.label.luminance() < 0.5f) Color.White else Color(0xFF2C2C2E)
+
 /**
  * 玻璃托底色：前景（图标色）偏亮时垫黑 22%，偏暗时垫白 64%。
  *
@@ -127,15 +202,23 @@ fun AppleIconButton(
     contentDescription: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     tint: Color = AppleTheme.colors.key,
     size: Dp = 24.dp,
     enabled: Boolean = true
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction) { it.isEnabled = enabled }
     Box(
         modifier = modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .then(if (enabled) Modifier.applePress(onClick) else Modifier),
+            .clickable(
+                enabled = enabled,
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick
+            )
+            .styleable(styleState, AppleStyles.iconButton, style),
         contentAlignment = Alignment.Center
     ) {
         M3SymbolIcon(
@@ -165,25 +248,19 @@ fun AppleLargeTitle(
                 .padding(start = AppleDims.padding, end = 8.dp, top = 8.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = AppleType.largeTitle,
-                    color = AppleTheme.colors.label,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (subtitle != null) {
-                    Text(
-                        text = subtitle,
-                        style = AppleType.footnote,
-                        color = AppleTheme.colors.secondaryLabel,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+            AppleRowText(
+                title = title,
+                subtitle = subtitle,
+                modifier = Modifier.weight(1f),
+                titleStyle = AppleType.largeTitle
+            )
+            // 玻璃圆钮是实心 40dp，两颗贴在一起会粘成一团；4dp 只补足视觉间距。
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                actions()
             }
-            actions()
         }
     }
 }
@@ -196,20 +273,27 @@ fun AppleLargeTitle(
 fun AppleSectionHeader(
     title: String,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     subtitle: String? = null,
     onClick: (() -> Unit)? = null
 ) {
     val colors = AppleTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction)
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .then(if (onClick != null) Modifier.applePress(onClick) else Modifier)
-            .padding(
-                start = AppleDims.padding,
-                end = AppleDims.padding,
-                top = AppleDims.sectionTitleTop,
-                bottom = AppleDims.sectionTitleBottom
-            ),
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(
+                        interactionSource = interaction,
+                        indication = null,
+                        onClick = onClick
+                    )
+                } else {
+                    Modifier
+                }
+            )
+            .styleable(styleState, AppleStyles.sectionHeader, style),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -259,16 +343,17 @@ fun AppleCard(
     subtitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     width: Dp = 148.dp,
     circular: Boolean = false
 ) {
-    val colors = AppleTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction)
     Column(
         modifier = modifier
             .width(width)
-            .clip(RoundedCornerShape(AppleDims.cornerM))
-            .applePress(onClick)
-            .padding(bottom = 2.dp)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .styleable(styleState, AppleStyles.card, style)
     ) {
         M3Artwork(
             artwork = artwork,
@@ -278,24 +363,12 @@ fun AppleCard(
                 .height(width)
         )
         Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = title,
-            style = AppleType.subhead,
-            color = colors.label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 2.dp)
+        AppleRowText(
+            title = title,
+            subtitle = subtitle,
+            modifier = Modifier.padding(horizontal = 2.dp),
+            titleStyle = AppleType.subhead
         )
-        if (subtitle != null) {
-            Text(
-                text = subtitle,
-                style = AppleType.footnote,
-                color = colors.secondaryLabel,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 2.dp)
-            )
-        }
     }
 }
 
@@ -309,16 +382,17 @@ fun AppleLargeListRow(
     subtitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     circular: Boolean = false,
     imageSize: Dp = AppleDims.largeListImage,
     trailing: (@Composable () -> Unit)? = null
 ) {
-    val colors = AppleTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction)
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .applePress(onClick)
-            .padding(horizontal = AppleDims.padding, vertical = 8.dp),
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .styleable(styleState, AppleStyles.listRow, style),
         verticalAlignment = Alignment.CenterVertically
     ) {
         M3Artwork(
@@ -327,24 +401,7 @@ fun AppleLargeListRow(
             modifier = Modifier.size(imageSize)
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = AppleType.body,
-                color = colors.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = AppleType.footnote,
-                    color = colors.secondaryLabel,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        AppleRowText(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
         if (trailing != null) {
             Spacer(modifier = Modifier.width(8.dp))
             trailing()
@@ -362,20 +419,17 @@ fun AppleMenuRow(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     tint: Color = AppleTheme.colors.systemRed,
     showChevron: Boolean = true
 ) {
     val colors = AppleTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction)
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .applePress(onClick)
-            .padding(
-                start = AppleDims.padding,
-                end = AppleDims.menuRowEnd,
-                top = AppleDims.menuRowVertical,
-                bottom = AppleDims.menuRowVertical
-            ),
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .styleable(styleState, AppleStyles.menuRow, style),
         verticalAlignment = Alignment.CenterVertically
     ) {
         M3SymbolIcon(
@@ -406,15 +460,17 @@ fun AppleSongRow(
     subtitle: String?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     isPlaying: Boolean = false,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = AppleTheme.colors
+    val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction)
     Row(
         modifier = modifier
-            .fillMaxWidth()
-            .applePress(onClick)
-            .padding(horizontal = AppleDims.padding, vertical = 8.dp),
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .styleable(styleState, AppleStyles.listRow, style),
         verticalAlignment = Alignment.CenterVertically
     ) {
         M3Artwork(
@@ -423,24 +479,12 @@ fun AppleSongRow(
             modifier = Modifier.size(AppleDims.listItemHeight)
         )
         Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = AppleType.body,
-                color = if (isPlaying) colors.systemRed else colors.label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = AppleType.footnote,
-                    color = colors.secondaryLabel,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
+        AppleRowText(
+            title = title,
+            subtitle = subtitle,
+            modifier = Modifier.weight(1f),
+            titleColor = if (isPlaying) colors.systemRed else colors.label
+        )
         if (trailing != null) {
             Spacer(modifier = Modifier.width(8.dp))
             trailing()
@@ -475,13 +519,16 @@ fun AppleArtworkMosaic(
     artworks: List<String?>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    style: Style = Style,
     size: Dp = AppleDims.largeListImage
 ) {
+    val interaction = remember { MutableInteractionSource() }
+    val styleState = rememberUpdatedStyleState(interaction)
     Box(
         modifier = modifier
             .size(size)
-            .clip(RoundedCornerShape(AppleDims.cornerM))
-            .applePress(onClick)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .styleable(styleState, AppleStyles.artworkMosaic, style)
     ) {
         Column(modifier = Modifier.fillMaxSize()) {
             artworks.chunked(2).take(2).forEach { rowItems ->

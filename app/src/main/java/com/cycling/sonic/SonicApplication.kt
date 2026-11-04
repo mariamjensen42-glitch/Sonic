@@ -4,8 +4,10 @@ import android.app.Application
 import android.util.Log
 import com.cycling.core.ui.theme.SonBrandSchemes
 import com.cycling.data.cache.CacheJanitor
+import com.cycling.data.player.audio.AudioOutputConfig
 import com.cycling.domain.repository.DownloadRepository
 import com.cycling.domain.repository.PlayUrlCacheRepository
+import com.cycling.domain.repository.SettingsRepository
 import com.cycling.presentation.widget.SonicWidgetUpdater
 import com.cycling.sonic.log.FileLoggingTree
 import dagger.hilt.android.HiltAndroidApp
@@ -14,6 +16,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.io.File
@@ -33,6 +38,12 @@ class SonicApplication : Application() {
     @Inject
     lateinit var playUrlCacheRepository: PlayUrlCacheRepository
 
+    @Inject
+    lateinit var settingsRepository: SettingsRepository
+
+    @Inject
+    lateinit var audioOutputConfig: AudioOutputConfig
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onCreate() {
@@ -51,6 +62,13 @@ class SonicApplication : Application() {
         // 展开配色方案，而展开要做上千次颜色空间迭代。这里先把它算在后台线程上，
         // 首帧通常就能直接命中缓存。
         SonBrandSchemes.prewarm()
+
+        // 音频输出偏好要在 ExoPlayer 建 AudioSink 之前就位。ExoPlayer 由 Hilt 在主线程建，
+        // 那里不能做 DataStore 首读，所以值在这里灌进 AudioOutputConfig（之后每次改设置也走这条流）。
+        settingsRepository.floatOutputEnabled
+            .onEach(audioOutputConfig::seed)
+            .catch { Timber.w(it, "读取浮点输出开关失败") }
+            .launchIn(appScope)
 
         // 上次进程被杀时还在跑的任务打回队列；取链缓存顺手清一遍过期条目。
         appScope.launch {

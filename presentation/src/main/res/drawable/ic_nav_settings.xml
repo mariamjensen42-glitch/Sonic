@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置 tab：SF `gearshape` 的轮廓。8 个齿用 <group android:rotation> 绕圆心复用同一条
+     径向短线，避免把齿轮外圈拆成 16 段手写坐标（那种写法一旦差一个数就成花不是齿轮）。
+     约定同 ic_flamingo_*：2.0 圆头、viewport 收到包围盒、颜色 #FF000000 由 tint 覆盖。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp"
+    android:height="20dp"
+    android:viewportWidth="20"
+    android:viewportHeight="20">
+    <group android:translateX="-1" android:translateY="-1">
+        <path
+            android:pathData="M10 3.4a6.6 6.6 0 1 0 0 13.2a6.6 6.6 0 1 0 0-13.2"
+            android:strokeColor="#FF000000"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <group android:rotation="0" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+        <group android:rotation="45" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+        <group android:rotation="90" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+        <group android:rotation="135" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+        <group android:rotation="180" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+        <group android:rotation="225" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+        <group android:rotation="270" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+        <group android:rotation="315" android:pivotX="10" android:pivotY="10">
+            <path
+                android:pathData="M10 3.4V1.4"
+                android:strokeColor="#FF000000"
+                android:strokeWidth="2"
+                android:strokeLineCap="round" />
+        </group>
+    </group>
+</vector>

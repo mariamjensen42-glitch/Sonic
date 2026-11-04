@@ -60,6 +60,7 @@ import com.cycling.core.ui.apple.AppleChip
 import com.cycling.core.ui.apple.AppleDims
 import com.cycling.core.ui.apple.AppleIconButton
 import com.cycling.core.ui.apple.AppleLargeListRow
+import com.cycling.core.ui.apple.AppleGlassCircleButton
 import com.cycling.core.ui.apple.AppleLargeTitle
 import com.cycling.core.ui.apple.AppleMenuRow
 import com.cycling.core.ui.apple.AppleSectionHeader
@@ -97,7 +98,6 @@ fun MyMusicScreen(
     onNavigateBack: () -> Unit,
     onNavigateToPlayer: (Long) -> Unit,
     onNavigateToPlaylistDetail: (Long) -> Unit,
-    onNavigateToSearch: () -> Unit,
     onNavigateToSongs: () -> Unit = {},
     /** 听歌足迹：统计与排行榜。两者都是 pushed 页面，由外壳负责导航。 */
     onNavigateToStats: () -> Unit = {},
@@ -175,7 +175,7 @@ fun MyMusicScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppleTheme.colors.background)
+            .background(AppleTheme.colors.pageBackground)
             // 收藏子页自带工具条与整屏模糊背景，状态栏由它自己吃；
             // 只有歌单列表（自绘大标题）需要在这里补状态栏间距。
             .then(if (uiState.showFavoriteSongs) Modifier else Modifier.statusBarsPadding())
@@ -185,15 +185,13 @@ fun MyMusicScreen(
                 title = stringResource(R.string.mymusic_title_library),
                 subtitle = stringResource(R.string.mymusic_subtitle_library, uiState.playlists.size),
                 actions = {
-                    AppleIconButton(
-                        icon = SymbolIconName.Search,
-                        contentDescription = stringResource(R.string.mymusic_search_desc),
-                        onClick = onNavigateToSearch
-                    )
-                    AppleIconButton(
+                    // 搜索升到底栏右侧那颗圆钮，标题栏不再重复一个入口（设计稿顶栏只有标题）。
+                    AppleGlassCircleButton(
+                        elevated = true,
                         icon = SymbolIconName.Add,
                         contentDescription = stringResource(R.string.mymusic_create_playlist_desc),
-                        onClick = { showCreateDialog = true }
+                        onClick = { showCreateDialog = true },
+                        tint = AppleTheme.colors.key
                     )
                 }
             )
@@ -268,7 +266,7 @@ private fun FavoritesContent(
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = AppleTheme.colors.background,
+        containerColor = AppleTheme.colors.pageBackground,
         // 与歌单详情同一套：状态栏交给工具条，模糊背景一路铺到屏幕顶端。
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
