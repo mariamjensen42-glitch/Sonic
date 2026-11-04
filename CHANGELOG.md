@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-11-05
+
 ### Added
 - 🎼 **歌单广场（QQ 音乐：推荐歌单 + 榜单）**：入口在「我的音乐 → 在线歌单 → 歌单广场」。
   两个分类（推荐歌单 / 榜单）各自取数、各自缓存，来回切不闪空也不串数据；下拉刷新可手动拉最新，
@@ -61,6 +63,19 @@ All notable changes to this project will be documented in this file.
   一张 4000px 的 PNG 每次进播放页都要解一遍。现在按最长边 320px 重编码成 PNG（保留透明通道）。
 
 ### Changed
+- 🧱 **按 38 个 Gradle 模块重划边界**：原来的 `data` / `presentation` 两个大模块拆成
+  `core:{model,domain,database,datastore,network,online,player,lyrics}` + 23 个 `feature:*`。
+  依赖方向严格单向（`app → feature → core:ui/domain → core:model`），构建约定插件统一收在
+  `build-logic/convention`（`sonic.android.library` / `.compose` / `.hilt` / `.room` / `.feature` /
+  `sonic.jvm.library`），新模块不再手抄一遍 `android { }`。
+  - 收益：改一个 feature 只重编那一个模块；`core:model` / `core:domain` 是纯 JVM，单测秒级。
+  - 代价：跨模块只能走公开 API，原来 `internal` 随手可见的东西得显式设计；`feature:player`
+    的歌词子包因此留在同一模块内（`PlayerSceneSpec` / `LyricsPage` 是 internal 级耦合）。
+  - 路由表集中在 `:core:navigation` 而不是拆成 `feature:*:api` —— Kotlin 要求 sealed 的实现
+    与接口同模块（见 `docs/adr/0004-core-modularization.md`）。
+- 🎚️ **液态玻璃开关下线**：`LiquidToggle` 与 `backdrop` 的折射采样在设置列表里开销不成比例，
+  开关统一回纯色的 `AppleSwitch`；整行可点的场景由行处理点击，开关自身不再挂 `toggleable`，
+  避免一次点击触发两次回调。
 - 🎨 **`core/ui/apple/` 的组件几何改用 Compose Styles API**（`androidx.compose.foundation.style`，
   实验性，随 foundation 1.13）：新增 `AppleStyles.kt` 承接尺寸 / 形状 / 内边距 / 背景 / 按压态，
   组件只留内容，并统一暴露 `style: Style = Style` 给调用方覆盖。

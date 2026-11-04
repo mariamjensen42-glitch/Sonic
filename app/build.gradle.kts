@@ -17,8 +17,8 @@ android {
         applicationId = "com.cycling.sonic"
         minSdk = 30
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 5
+        versionName = "1.0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -99,9 +99,38 @@ android {
 }
 
 dependencies {
-    implementation(project(":presentation"))
-    implementation(project(":domain"))
+    // 壳工程装配全部 feature（AppNavGraph 的 entryProvider 要把它们都注册进来）。
+    implementation(project(":feature:account"))
+    implementation(project(":feature:ai"))
+    implementation(project(":feature:albumdetail"))
+    implementation(project(":feature:albums"))
+    implementation(project(":feature:artistdetail"))
+    implementation(project(":feature:artists"))
+    implementation(project(":feature:download"))
+    implementation(project(":feature:equalizer"))
+    implementation(project(":feature:folder"))
+    implementation(project(":feature:home"))
+    implementation(project(":feature:leaderboard"))
+    implementation(project(":feature:mymusic"))
+    implementation(project(":feature:onlinesources"))
+    implementation(project(":feature:player"))
+    implementation(project(":feature:playlistdetail"))
+    implementation(project(":feature:scrape"))
+    implementation(project(":feature:search"))
+    implementation(project(":feature:settings"))
+    implementation(project(":feature:songdetail"))
+    implementation(project(":feature:songs"))
+    implementation(project(":feature:square"))
+    implementation(project(":feature:stats"))
+    implementation(project(":feature:widget"))
+    implementation(project(":core:navigation"))
+    implementation(project(":core:ui"))
+    implementation(project(":core:domain"))
     implementation(project(":data"))
+    // 主题与 Liquid Glass 组件由壳工程直接消费（MainActivity / SonicApplication 都用到）。
+    implementation(project(":core:designsystem"))
+    // MainViewModel 直接注入 PlayerManager。
+    implementation(project(":core:player"))
     
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
