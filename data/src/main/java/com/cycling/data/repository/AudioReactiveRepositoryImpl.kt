@@ -3,10 +3,10 @@ package com.cycling.data.repository
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
-import com.cycling.data.player.audio.AudioReactiveBus
-import com.cycling.data.store.audioEffectsDataStore
-import com.cycling.domain.model.BeatState
-import com.cycling.domain.repository.AudioReactiveRepository
+import com.cycling.core.player.audio.AudioReactiveBus
+import com.cycling.core.datastore.audioEffectsDataStore
+import com.cycling.core.model.BeatState
+import com.cycling.core.domain.repository.AudioReactiveRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

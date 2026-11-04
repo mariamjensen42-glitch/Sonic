@@ -1,9 +1,9 @@
 package com.cycling.data.cache
 
-import com.cycling.domain.model.CacheUsage
-import com.cycling.domain.model.DiskCache
-import com.cycling.domain.repository.CacheRepository
-import com.cycling.domain.repository.SettingsRepository
+import com.cycling.core.model.CacheUsage
+import com.cycling.core.model.DiskCache
+import com.cycling.core.domain.repository.CacheRepository
+import com.cycling.core.domain.repository.SettingsRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

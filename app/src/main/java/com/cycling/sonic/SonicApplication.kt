@@ -2,13 +2,13 @@ package com.cycling.sonic
 
 import android.app.Application
 import android.util.Log
-import com.cycling.core.ui.theme.SonBrandSchemes
+import com.cycling.core.designsystem.theme.SonBrandSchemes
 import com.cycling.data.cache.CacheJanitor
-import com.cycling.data.player.audio.AudioOutputConfig
-import com.cycling.domain.repository.DownloadRepository
-import com.cycling.domain.repository.PlayUrlCacheRepository
-import com.cycling.domain.repository.SettingsRepository
-import com.cycling.presentation.widget.SonicWidgetUpdater
+import com.cycling.core.player.audio.AudioOutputConfig
+import com.cycling.core.domain.repository.DownloadRepository
+import com.cycling.core.domain.repository.PlayUrlCacheRepository
+import com.cycling.core.domain.repository.SettingsRepository
+import com.cycling.feature.widget.SonicWidgetUpdater
 import com.cycling.sonic.log.FileLoggingTree
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject

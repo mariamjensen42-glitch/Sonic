@@ -1,10 +1,10 @@
 package com.cycling.data.repository
 
-import com.cycling.data.api.playlist.QqPlaylistApi
-import com.cycling.data.api.qqmusic.QQMusicUserPlaylistApi
-import com.cycling.domain.model.QQMusicPlaylistSummary
-import com.cycling.domain.online.OnlinePlaylistRepository
-import com.cycling.domain.online.PlaylistFetchResult
+import com.cycling.core.network.playlist.QqPlaylistApi
+import com.cycling.core.network.qqmusic.QQMusicUserPlaylistApi
+import com.cycling.core.model.QQMusicPlaylistSummary
+import com.cycling.core.domain.online.OnlinePlaylistRepository
+import com.cycling.core.domain.online.PlaylistFetchResult
 import javax.inject.Inject
 import javax.inject.Singleton
 import timber.log.Timber

@@ -8,7 +8,8 @@
 /.idea/navEditor.xml
 /.idea/assetWizardSettings.xml
 .DS_Store
-/build
+# 各模块的构建产物（app/build、core/*/build、build-logic/*/build …）
+build/
 /captures
 .externalNativeBuild
 .cxx

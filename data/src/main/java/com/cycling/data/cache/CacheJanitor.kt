@@ -1,7 +1,7 @@
 package com.cycling.data.cache
 
-import com.cycling.domain.repository.CacheRepository
-import com.cycling.domain.repository.SettingsRepository
+import com.cycling.core.domain.repository.CacheRepository
+import com.cycling.core.domain.repository.SettingsRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.first

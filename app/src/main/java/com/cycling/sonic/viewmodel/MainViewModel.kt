@@ -3,10 +3,10 @@ package com.cycling.sonic.viewmodel
 import android.os.SystemClock
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.cycling.data.player.PlayerManager
-import com.cycling.domain.repository.SettingsRepository
-import com.cycling.domain.repository.SongRepository
-import com.cycling.domain.usecase.ScanMusicUseCase
+import com.cycling.core.player.PlayerManager
+import com.cycling.core.domain.repository.SettingsRepository
+import com.cycling.core.domain.repository.SongRepository
+import com.cycling.core.domain.usecase.ScanMusicUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted

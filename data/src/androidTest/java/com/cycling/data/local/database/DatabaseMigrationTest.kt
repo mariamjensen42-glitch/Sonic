@@ -1,4 +1,4 @@
-package com.cycling.data.local.database
+package com.cycling.core.database.database
 
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -118,7 +118,7 @@ class DatabaseMigrationTest {
     /**
      * `song_state` cascades with its song, which is how per-song state cleans itself up when a
      * file is genuinely removed. Note this is the *delete* path — the rescan path must never
-     * take it, which is what [com.cycling.data.local.scanner.SongLibraryWriterTest] pins down.
+     * take it, which is what [com.cycling.core.database.scanner.SongLibraryWriterTest] pins down.
      */
     @Test
     fun songStateRowsDisappearWithTheirSong() {

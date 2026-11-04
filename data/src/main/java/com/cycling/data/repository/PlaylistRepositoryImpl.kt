@@ -1,11 +1,11 @@
 package com.cycling.data.repository
 
-import com.cycling.data.local.dao.PlaylistDao
-import com.cycling.data.local.entity.PlaylistEntity
-import com.cycling.data.mapper.toDomain
-import com.cycling.domain.model.Playlist
-import com.cycling.domain.model.Song
-import com.cycling.domain.repository.PlaylistRepository
+import com.cycling.core.database.dao.PlaylistDao
+import com.cycling.core.database.entity.PlaylistEntity
+import com.cycling.core.database.mapper.toDomain
+import com.cycling.core.model.Playlist
+import com.cycling.core.model.Song
+import com.cycling.core.domain.repository.PlaylistRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf

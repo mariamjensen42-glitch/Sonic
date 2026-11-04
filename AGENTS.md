@@ -10,14 +10,14 @@
 
 - **语言**：Kotlin 2.4.10（强制，禁止 Java/其他 JVM 语言）
 - **UI**：Jetpack Compose（BOM `2026.09.00`）+ Material 3 Expressive（`material3` 显式钉 `1.5.0-alpha29`，BOM 里的 1.4.0 缺 Expressive 组件集）
-- **架构**：Clean Architecture（domain/data/presentation 三层）+ MVI（Intent/State/Effect 单向数据流）
+- **架构**：Clean Architecture（core:domain / data / feature 三层）+ MVI（Intent/State/Effect 单向数据流），38 个 Gradle 模块
 - **DI**：Hilt 2.60.1 + KSP 2.3.13
 - **本地存储**：Room 2.7.1、DataStore Preferences
 - **播放**：Media3 ExoPlayer 1.9.0 + MediaSessionService（前台服务后台播放）
 - **图片**：Coil 3.1.0
 - **导航**：Navigation 3（`androidx.navigation3`）+ `@Serializable` 类型安全路由
 - **其他**：kotlinx-coroutines/serialization、OkHttp、Timber（日志）、jaudiotagger（多格式标签读写）、
-  palette-ktx（取色）、Kyant `backdrop-android` 2.0.1（Liquid Glass 效果，仅 `core/ui/apple/` 用）
+  palette-ktx（取色）、Kyant `backdrop-android` 2.0.1（Liquid Glass 效果，仅 `:core:designsystem` 的 `apple/` 用）
 - **JDK**：17（`jvmToolchain(17)`）；**compileSdk**：37（+ `compileSdkMinor = 1`，因 material3 1.5.0-alpha29
   与 Compose 1.13.0-alpha01 的 AAR 要求 `minCompileSdk = 37`）；**targetSdk**：36；**minSdk**：30
 - **AGP**：9.3.0
@@ -37,9 +37,10 @@
 
 # 测试
 ./gradlew test                   # 所有模块 JVM 单测
-./gradlew :domain:test           # 单模块单测
+./gradlew :core:domain:test      # 单模块单测（core:model / core:domain 是纯 JVM，最快）
+./gradlew :core:model:test
 ./gradlew :data:test
-./gradlew :presentation:test
+./gradlew :feature:home:test
 ./gradlew connectedAndroidTest   # 仪器测试（需连接设备）
 ./gradlew :benchmark:connectedBenchmarkAndroidTest   # 性能基准（macrobenchmark，需连接设备）
 
@@ -71,67 +72,68 @@ uv update --dev                  # 升级 zensical
 
 ## Architecture
 
-五个 Gradle 模块（`settings.gradle.kts` 中 `:app :domain :data :presentation :benchmark`），依赖方向严格单向：
+38 个 Gradle 模块（`settings.gradle.kts`），依赖方向严格单向：
 
 ```
-app → presentation → domain ← data
-app → domain, app → data
+app ─┬→ feature:*（23 个）─┬→ core:ui ─→ core:designsystem
+     │                     ├→ core:navigation ─→ core:designsystem
+     │                     └→ core:domain ─→ core:model
+     └→ data ─┬→ core:database / core:datastore / core:network / core:online / core:player / core:lyrics
+              └→ core:domain → core:model
+
+core:network → core:datastore → core:database → core:domain → core:model
+core:online  → core:network
+core:player  → core:online / core:datastore / core:database
 benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链上）
 ```
 
-- **app** (`com.cycling.sonic`)：`MainActivity`、`SonicApplication`、`MainViewModel`（主题）。仅装配，不含业务逻辑。
-- **domain** (`com.cycling.domain`)：纯 Kotlin，无 Android 依赖（除 core-ktx）。
-  - `model/` — 领域模型（`Song`、`Album`、`Artist`、`Lyrics`、`PlayerState` 等，`data class`）
-  - `repository/` — 仓库**接口**（`interface XxxRepository`，返回 `Flow<T>` 或 `suspend`）
-  - `usecase/` — 用例（`class XxxUseCase @Inject constructor`，`operator fun invoke`）
-  - `lyrics/` — 歌词子系统：`parser/`（`ILyricsParser` 接口 + LRC/TTML/Syllable 等实现）、`model/`、`exporter/`、`utils/`
-  - `scrape/` — 元数据刮削的**匹配规则**（`ScrapeMatch`：归一化标题、置信度打分、缺失字段判定）。
-    纯函数，批量自动刮削靠它决定「这条结果能不能不问用户就写」
-- **data** (`com.cycling.data`)：依赖 `:domain`，实现所有 repository。
-  - `local/` — `database/`(`AppDatabase`)、`dao/`、`entity/`、`mediastore/`、`scanner/`、`lyrics/`、`metadata/`
-    （`metadata/AudioMetadataHelper.kt` 是标签读写入口，统一走 jaudiotagger：MP3/FLAC/OGG/MP4/WAV/AIFF/WMA/DSF
-    读写、DFF 只读；Opus 与裸 AAC 退到 `MediaMetadataRetriever` 拿基础字段）
-  - `api/` — 远程 API：DeepSeek（`DeepSeekApiService` 类 + `dto/`）、在线歌词（`api/lyrics/`，`OnlineLyricsProvider` 的 AMLL / 网易云 / QQ 音乐 / 酷狗 / LRCLIB / 音源脚本（`LxLyricsProvider`）实现 + `dto/`）、在线封面与元数据（`api/cover/`）、在线目录搜索（`api/search/`，网易云 / QQ / 酷狗 / 酷我 / 咪咕 → 带平台 id 的 `MusicInfo`）、
-    QQ 音乐账号（`api/qqmusic/`：`QQMusicQrLoginClient` 原生扫码登录，QQ / 微信双通道，无 WebView；`QQMusicAccountApi` 取账号资料并校验凭据；`QQMusicLoginParsing` 是纯解析层；`QQMusicSessionProvider` 给 QQ 接口提供当前登录态，读不到按游客处理 —— 登录是增强项，缺了它接口照常匿名可用）
-  - `api/qqmusic/` 的广场三件套：`QQMusicMusicuClient`（`musicu.fcg` 协议层：`module`/`method`/`param`/`g_tk`/错误解析只此一份）、
-    `QQMusicSquareApi`（推荐歌单 / 榜单列表 / 榜单曲目三支接口）、    `QQMusicSquareParsing`（纯解析层，
-    单测直接喂线上真实响应）；广场的公开歌单详情复用 `api/playlist/QqPlaylistApi.fetchByDisstid`
-  - `online/` — LX 音源脚本（洛雪协议）：`lx/` 是 QuickJS 运行时（`LxJsRuntime`）、脚本生命周期（`LxScriptRunner`）、宿主桥（`LxHttpBridge`、`LxJsUtils`）、插件管理（`LxPluginManager`：导入/排序/屏蔽/取链/取词/取封面）、QRC 解码器（`QrcCodec`）；`PlayUrlProbe` 负责取链后的可播性探测；`store/OnlineStore` 持久化插件清单与脚本正文
-  - `player/` — `PlayerManager`、`PlayerService`（Media3 MediaSessionService）
-  - `download/` — 离线下载：`DownloadTransfer`（OkHttp 流式 + Range 断点续传）、`DownloadService`
-    （`dataSync` 类型前台服务，只负责保活与进度通知，不持有状态）；任务状态机在
-    `repository/DownloadRepositoryImpl`。落盘顺序是**先补后缀再写标签**：
-    `task-N.part` → 改成真实容器后缀（标签 writer 按扩展名挑，`.part` 会被判成"不支持"）→
-    `updateAudioTags` + `writeCoverArtwork`（封面必须内嵌，MediaStore 的专辑封面是扫描时从文件里
-    生成的）→ `local/mediastore/MediaStoreWriter`（`IS_PENDING` 流程 → 扫描入库）。
-    取链统一走 `online/CachedPlaySourceResolver`（先查 `play_url_cache` 再跑脚本）
-  - `repository/` — `XxxRepositoryImpl`（`@Singleton`，`@Inject constructor`）
-  - `mapper/` — Entity ↔ Domain Model 映射（`Mappers.kt`）
-  - `store/` — DataStore 封装（`ApiKeyStore`、`AiInfoCacheStore`、`QQMusicSessionStore`）
-  - `cache/` — 缓存上限的检查与淘汰（`CacheJanitor`：超上限按占用从大到小**整目录**清空，由 `SonicApplication` 启动时跑一次、之后每小时一次）；
-    广场的文件缓存 `PlaylistSquareCache`（`filesDir/playlist_square/` 一 key 一 JSON，`.tmp` + 原子 rename，
-    TTL 30 分钟，坏文件按未命中处理 —— 见 `docs/adr/0002-playlist-square-file-cache.md`）
-  - `di/` — Hilt 模块（`RepositoryModule` 用 `@Binds`，`DatabaseModule`/`PlayerModule`/`AiModule` 用 `@Provides`）
-- **presentation** (`com.cycling.presentation` + `com.cycling.core.ui`)：依赖 `:domain`，含 Compose UI。
-  - `presentation/<feature>/` — 每个功能一个包，内含 `XxxContract.kt`（UiState/Intent/Effect）、`XxxViewModel.kt`、`XxxScreen.kt`
-  - `presentation/scrape/` — 元数据刮削页（`ScrapeScreen`）：列出元数据不全的本地歌，
-    「全部刮削」只应用可信匹配，点某行展开候选手动挑
-  - `presentation/account/` — QQ 音乐账号页（设置 → 在线音乐 → QQ 音乐账号）：扫码登录（QQ / 微信）、
-    登录态展示与退出。轮询在 ViewModel 里跑，Composable 只消费状态
-  - `presentation/download/` — 下载管理页（`DownloadScreen`）+ 全局下载入口 `DownloadRequestProvider`
-    （`LocalDownloadRequester`，歌曲菜单读它；音质弹层挂在导航壳根部，不随页面销毁）
-  - `presentation/navigation/` — `Screen`/`LibraryDestination`/`SettingsDestination`（`sealed interface : NavKey`）、`AppNavGraph`、`Navigator`
-  - `presentation/square/` — 歌单广场（QQ 音乐推荐歌单 + 榜单）：广场页（分类切换、网格、下拉刷新）
-    与详情页（复用 `components/CollectionDetailScreen`，只支持单曲点播，没有「播放全部」——
-    队列还撑不住未解析的在线曲目，见 `docs/adr/0003-*.md`）。入口在「我的音乐 → 在线歌单」
-  - `presentation/lyrics/` — 卡拉OK 歌词 UI（`components/`、`utils/`）
-  - `core/ui/theme/` — Material 3 Expressive 主题系统：`Theme.kt`（`SonicTheme`）、`Color.kt`、`Hct.kt`、`TonalPalette.kt`、`Typography.kt`、`Shape.kt`、`MotionTiming.kt`、`Spacing.kt`、`ArtColorExtractor.kt`（`androidx.palette` 取封面颜色）、`CoverArtworkLoader.kt`（封面位图读取：MediaStore 缩略图 → 图片流 → 内嵌封面）、`SonColorField.kt`（静态色面）、`SonDynamicBackdrop.kt`（播放页 / 歌词页的动态色面）
-  - `core/ui/components/` — 仅放 Material 未提供的组合组件（当前只有 `MediaCards.kt`：`M3Artwork`、`M3MediaCard`、`M3ArtistCard`）。Material 已提供的组件一律直接用 `androidx.compose.material3`，不要再包一层
-- **benchmark** (`com.cycling.benchmark`)：`com.android.test` 宏基准模块，`targetProjectPath = ":app"`，
-  `experimentalProperties["android.experimental.self-instrumenting"] = true`；只含 Macrobenchmark
-  测试（冷启动、设置页滚动），不含产品代码。被测变体是 `:app` 的 `benchmark` 构建类型（release
-  形态 + debug 签名），该变体额外带 `app/src/benchmark/AndroidManifest.xml` 的 `profileable`。
-  跑法与指标含义见 `docs/benchmarking.md`。
+**feature 之间只允许这三处单向依赖**（其余一律经过 core）：
+`feature:settings → account / equalizer / onlinesources`（设置页聚合）、`feature:songs → player`（列表要触发播放）。
+
+构建约定插件在 `build-logic/convention`（included build），新模块一律 apply 下面的 alias，
+不要再手抄一遍 `android { }` 里那套 compileSdk / compileSdkMinor / compileOptions：
+
+| alias | 作用 |
+|-------|------|
+| `sonic.android.library` | `com.android.library` + compileSdk 37/1 + minSdk 30 + Java 17 + core-ktx/coroutines/junit |
+| `sonic.android.compose` | Compose 插件 + buildFeatures.compose + compose BOM/UI/M3/lifecycle |
+| `sonic.android.hilt` | KSP + Hilt 运行时与编译器 |
+| `sonic.android.room` | KSP + Room + `room.schemaLocation = $projectDir/schemas` |
+| `sonic.android.feature` | 上面三个的组合 + core:{model,data,ui,designsystem,navigation} + Navigation 3 + core:testing/mockk |
+| `sonic.jvm.library` | 纯 Kotlin/JVM（无 Android），带 javax.inject 与 coroutines |
+
+### 模块清单
+
+| 模块 | 职责 |
+|------|------|
+| **core:model** (JVM) | 领域模型：`Song`/`Album`/`Artist`/`Lyrics`/`PlayerState`/`QQMusicSession` + 歌词模型（`.lyrics`/`.lyrics.karaoke`/`.lyrics.synced`）+ 在线模型（`.online`） |
+| **core:domain** (JVM) | `repository/` 接口、`usecase/`、`lyrics/parser`+`provider`、`scrape/` 匹配规则、`online/` 接口、`audio/`+`scanner/` 规则 |
+| **core:database** | Room：`AppDatabase`+`Migrations`+`schemas/`、`dao/`、`entity/`、`mapper/`、`mediastore/`、`scanner/`、`autoeq/`、jaudiotagger 标签读写、`di/DatabaseModule` |
+| **core:datastore** | DataStore：`ApiKeyStore`、`AiInfoCacheStore`、`QQMusicSessionStore`、`PlaybackStateStore`、`AudioEffectsDataStore` |
+| **core:network** | 全部远程接口：DeepSeek、在线歌词（6 家）、封面、目录搜索、QQ 音乐账号与广场、`qrc/QrcCodec`、共享 `OkHttpClient` |
+| **core:online** | LX 音源脚本：QuickJS 运行时、脚本生命周期、宿主桥、插件管理、`PlayUrlProbe`、`OnlineStore`、在线搜索 |
+| **core:player** | 播放引擎：`PlayerManager`、`PlayerService`（MediaSessionService）、`engine/`、`audio/`（均衡器、BeatAnalyzer）、`di/PlayerModule` |
+| **core:lyrics** | 逐字歌词本机对齐：MediaCodec 解 PCM + ONNX Runtime（wav2vec2-CTC / fa-zh-CIF），音频不出设备 |
+| **core:designsystem** | 主题（M3 Expressive / HCT / 取色 / 动态色面）、`apple/`（Apple 风格 + Liquid Glass）、基础图标与媒体卡、**全部 `res/`**（`R` = `com.cycling.core.designsystem.R`） |
+| **core:ui** | 跨 feature 业务组件（`CollectionDetailScreen`、`PlaylistPage`、`SongComponents`、`SortMenu`…）+ 跨 feature 契约（`CollectionDetailUiState/Intent/Effect`、`LocalDownloadRequester`、`MediaLibraryPermission`） |
+| **core:navigation** | `Screen`/`LibraryDestination`/`SettingsDestination`（`sealed interface : NavKey`）、`Navigator`、`NavigationState`、`AppleBottomNavigationBar` |
+| **core:testing** (JVM) | `TestDispatcherRule`（各模块 `testImplementation(project(":core:testing"))` 取） |
+| **data** | 29 个 `XxxRepositoryImpl` + `download/`（断点续传 + `DownloadService`）+ `cache/` + `local/saf/` + `di/RepositoryModule` |
+| **feature:*** | 23 个功能模块，每个 = `XxxContract` + `XxxViewModel` + `XxxScreen` + 该页专属组件 |
+| **app** | `MainActivity`、`SonicApplication`、`MainViewModel`、`AppNavGraph`（装配全部 feature 的 entryProvider）。仅装配，不含业务逻辑 |
+| **benchmark** | macrobenchmark（`com.android.test`，`targetProjectPath = ":app"`，self-instrumenting） |
+
+### 导航
+
+`Screen` 是一个 `sealed interface : NavKey`，`LibraryDestination` / `SettingsDestination` 是它的
+`sealed` 子接口 —— Kotlin 要求 sealed 的实现与接口同模块，**所以路由表集中在 `:core:navigation`，
+不按 feature 拆成 `feature:*:api`**（见 `docs/adr/0004-core-modularization.md`）。
+各 feature 只构造 `Screen.Xxx(...)` 并交给 `Navigator`；`AppNavGraph` 在 `:app` 里用 `entry<...>` 注册。
+
+### feature:player 内含 lyrics
+
+播放页与歌词页共用一个模块：`feature/player/lyrics/` 是子包（`com.cycling.feature.player.lyrics`）。
+原因是两边有 `internal` 级耦合（`PlayerSceneSpec`、`LyricsPage`），拆成两个模块会把 internal 全部提成 public。
 
 ### MVI 数据流
 ```
@@ -146,24 +148,24 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 ### 强制规则
 - **语言**：仅 Kotlin。新增 Java 文件禁止。
 - **UI**：全部 Jetpack Compose，禁止 XML View（`AndroidManifest`/资源文件除外）。
-- **包名**：根包 `com.cycling`；模块按 `com.cycling.<module>`（app 为 `com.cycling.sonic`）。presentation 的主题/组件用 `com.cycling.core.ui.*`。
-- **DI**：所有 ViewModel 用 `@HiltViewModel` + `@Inject constructor`；Repository 接口在 domain，实现在 data 并通过 Hilt `@Binds` 绑定；UseCase 用 `@Singleton class XxxUseCase @Inject constructor`。
-- **依赖方向**：data/presentation 只依赖 domain，绝不反向。domain 不依赖 data/presentation/Android 框架（仅 core-ktx + coroutines）。
+- **包名**：根包 `com.cycling`；核心层 `com.cycling.core.{model,domain,database,datastore,network,online,player,lyrics}`；UI 基座 `com.cycling.core.{designsystem,ui,navigation}`；数据层 `com.cycling.data`；页面 `com.cycling.feature.<name>`；app 为 `com.cycling.sonic`。
+- **DI**：所有 ViewModel 用 `@HiltViewModel` + `@Inject constructor`；Repository 接口在 `core:domain`，实现在 `data` 并通过 Hilt `@Binds` 绑定；UseCase 用 `@Singleton class XxxUseCase @Inject constructor`。
+- **依赖方向**：`feature → core:* → core:domain → core:model`、`data → core:*`，绝不反向。`core:model` / `core:domain` / `core:testing` 是纯 JVM，不允许出现 `android.*` / `androidx.*`。
 - **异步**：用 Kotlin Coroutines + Flow；Repository 查询返回 `Flow<T>`，写操作用 `suspend`；ViewModel 中用 `viewModelScope.launch`。
 - **导航**：Navigation 3 + `@Serializable` 的 `sealed interface : NavKey` 路由（见 `Screen.kt`）。
 
 ### 设计体系（Material 3 Expressive，强制）
 全应用只使用 Material 3 Expressive，**不存在任何旧风格残留**。设计系统的唯一入口是
-`core/ui/theme/`，页面不得自带样式常量：
+`core:designsystem` 的 `theme/`，页面不得自带样式常量：
 
-> **唯一例外：`core/ui/apple/`**。首页、资料库、迷你播放器与底部 Tab 条按 Apple Music 7.0.0-beta
+> **唯一例外：`core:designsystem` 的 `apple/`**。首页、资料库、迷你播放器与底部 Tab 条按 Apple Music 7.0.0-beta
 > 的像素级复刻实现，使用 iOS 语义色板、SF Pro 变体字体与独立几何（见
-> `docs/design/apple-music-port.md`）。例外被收束在这一个包内：它不修改 `core/ui/theme/`
+> `docs/design/apple-music-port.md`）。例外被收束在这一个包内：它不修改 `core:designsystem` 的 `theme/`
 > 的语义，只有 `HomeScreen`、`MyMusicScreen`、`MiniPlayer`、`AppleBottomNavigationBar`
 > 引用它；其它页面仍须遵守下面的全部条款。要回滚，把这几处的 `Apple*` 组件引用换回
 > Material 组件即可。
 >
-> **Liquid Glass（2026-11-04）**：底栏胶囊 / 搜索圆钮 / 迷你播放器胶囊都走 `core/ui/apple/AppleGlass.kt`
+> **Liquid Glass（2026-11-04）**：底栏胶囊 / 搜索圆钮 / 迷你播放器胶囊都走 `core:designsystem 的 apple/AppleGlass.kt`
 > 的 `Modifier.appleGlass(backdrop, shape, pressProgress?)`。**参数照官方 `LiquidBottomTabs`**
 > （Kyant0/AndroidLiquidGlass 源码，比文档教程更准）：
 > ```
@@ -187,7 +189,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 > 会把自己拍进 backdrop 形成递归。同一个 backdrop 只能有**一个**录制点（`LayerBackdropNode` 的
 > 坐标是无条件覆盖的，挂两处即竞态）；录制节点**不能 detach** —— 一旦卸载，`drawBackdrop`
 > 会直接 return 什么都不画，玻璃只剩半透明底。backdrop 以参数传给
-> `AppleBottomNavigationBar` / `MiniPlayer`（`presentation` 用 `api(libs.backdrop)` 让 `:app` 拿得到库类型）。
+> `AppleBottomNavigationBar` / `MiniPlayer`（`:core:designsystem` 用 `api(libs.backdrop)` 让 `:app` 拿得到库类型）。
 > 效果只在 API 31+ 生效（`lens` 要 API 33+），更低的设备由库内部降级。
 
 
@@ -206,7 +208,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 - **颜色**：只能取自 `MaterialTheme.colorScheme.*`；M3 角色无法表达时才用
   `LocalSonExtendedColors.current`（封面占位、封面之上内容、歌词高亮、波形）。
   **歌词页是个例外，只有一处取色点**：整页文字色（正文 / 非当前行 / 伴奏 / 译文 / 占位）由
-  `presentation/lyrics/LyricsPalette` 从「这一页的前景色」派生，经 `LocalLyricsPalette` 下发。
+  `feature/player/lyrics/LyricsPalette` 从「这一页的前景色」派生，经 `LocalLyricsPalette` 下发。
   页内组件不得各自去取 `lyricsActive` / `lyricsInactive` —— 那对 token 跟随系统主题，而歌词页
   压在动态色面上（播放页那页恒为深底），浅色主题下会压出黑字。
   **禁止**在页面里写 `Color(0x...)`/`Color.White`/`Color.Gray`（`Color.Transparent` 仅用于表达真透明）。
@@ -232,7 +234,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   提供 ripple 与 state layer。Expressive 的按压反馈是**形状变形**，Material 组件（`Button`、
   `IconButton`、`ListItem`、`SegmentedButton`）内部已经实现，页面不要再手写形变或缩放。
 - **图标**：分两套，按页面语义选。
-  - 播放页 / 歌词页 / 队列页用 **`SonGlyph` + `SonGlyphIcon`**（`core/ui/components/SonGlyphs.kt`，
+  - 播放页 / 歌词页 / 队列页用 **`SonGlyph` + `SonGlyphIcon`**（`core:designsystem 的 components/SonGlyphs.kt`，
     二十个 Apple Music 造型的 `ImageVector` 手绘图标：运输键、心形、三点、歌词气泡、队列、随机 /
     循环 / 单曲循环、拖拽把手、垃圾桶、实心双音符、AirPlay、音量、下载、分享；描边统一 2.0，
     几何参考 Lucide ISC 与 Material Symbols Apache-2.0）。
@@ -245,7 +247,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 - **组件**：**直接使用 `androidx.compose.material3` 的原生组件**（`Button` / `Card` / `ListItem` /
   `TopAppBar` / `LoadingIndicator` / `OutlinedTextField` / `Chip` 等），让它们的官方默认值决定
   尺寸、形状、内容边距与排版。
-  `core/ui/components/` 里**只允许**放 Material 未提供的组合，目前 4 个：
+  `core:designsystem` 的 `components/` 里**只允许**放 Material 未提供的组合，目前 4 个：
   `M3Artwork`（封面加载：Coil + 占位）、`M3MediaCard`、`M3ArtistCard`、`M3SymbolIcon`（图标字体渲染）；
   另有 `navigation/M3BottomNavigationBar`（标准 `NavigationBar` + 迷你播放器插槽；决策见 `docs/design/navigation-shell.md`）。
   **禁止**再新增对 Material 组件的转发壳（历史上那层 `M3Button` / `M3Card` / `M3ListItem` /
@@ -254,7 +256,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   `SonLayout.bottomBarClearance`（迷你播放器可见时再加 `SonLayout.miniPlayerClearance`）。
 - **载入态**：本地数据（Room `Flow`、DataStore、MediaStore 查询）几乎瞬间就到，**禁止**用裸
   `LoadingIndicator` 做整屏载入 —— 每进一次页面闪一帧转圈，用户看到的是卡顿。整屏载入用
-  `SonLoadingState`（`presentation/components/ExpressiveScaffold.kt`，延迟 240ms 才现身，
+  `SonLoadingState`（`:core:ui` 的 `components/ExpressiveScaffold.kt`，延迟 240ms 才现身，
   快于阈值时什么都不画）；需要自己搭载入 UI 的行内场景用 `rememberLoadingIndicatorVisible()`
   取「该不该现身」。只有真等网络 / AI / 扫描的地方才直接显示 `LoadingIndicator`。
 - **`ListItem` 两个重载的主内容槽名不同**（易踩）：非交互重载用 `headlineContent`；
@@ -290,7 +292,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 
 ### 测试
 - 框架：JUnit 4 + MockK + `kotlinx-coroutines-test` + Turbine（Flow 断言）。
-- ViewModel 测试用 `TestDispatcherRule`（`presentation/util/`）替换 `Dispatchers.Main`，`runTest { advanceUntilIdle() }`。
+- ViewModel 测试用 `TestDispatcherRule`（`:core:testing`）替换 `Dispatchers.Main`，`runTest { advanceUntilIdle() }`。
 - 测试方法名用反引号 `` `init loads search history`() `` 风格。
 - 测试目录镜像 main 包结构。
 - 性能基准（Macrobenchmark）只在 `:benchmark` 里，需要设备、不进 `test` 任务；跑法与指标读法见

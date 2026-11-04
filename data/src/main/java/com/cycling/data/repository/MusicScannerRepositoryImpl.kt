@@ -1,9 +1,9 @@
 package com.cycling.data.repository
 
-import com.cycling.data.local.scanner.MusicScanner
-import com.cycling.domain.model.ScanProgress
-import com.cycling.domain.model.ScanResult
-import com.cycling.domain.repository.MusicScannerRepository
+import com.cycling.core.database.scanner.MusicScanner
+import com.cycling.core.model.ScanProgress
+import com.cycling.core.model.ScanResult
+import com.cycling.core.domain.repository.MusicScannerRepository
 import kotlinx.coroutines.flow.Flow
 import timber.log.Timber
 import javax.inject.Inject

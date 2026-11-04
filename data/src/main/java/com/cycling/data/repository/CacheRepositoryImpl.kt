@@ -1,11 +1,11 @@
 package com.cycling.data.repository
 
 import android.content.Context
-import com.cycling.data.local.dao.AiInfoCacheDao
-import com.cycling.data.local.dao.LyricsCacheDao
-import com.cycling.domain.model.CacheUsage
-import com.cycling.domain.model.DiskCache
-import com.cycling.domain.repository.CacheRepository
+import com.cycling.core.database.dao.AiInfoCacheDao
+import com.cycling.core.database.dao.LyricsCacheDao
+import com.cycling.core.model.CacheUsage
+import com.cycling.core.model.DiskCache
+import com.cycling.core.domain.repository.CacheRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import javax.inject.Inject

@@ -1,16 +1,16 @@
 package com.cycling.data.repository
 
-import com.cycling.data.api.qqmusic.QQMusicSquareApi
-import com.cycling.data.api.qqmusic.QQMusicSquareParsing
+import com.cycling.core.network.qqmusic.QQMusicSquareApi
+import com.cycling.core.network.qqmusic.QQMusicSquareParsing
 import com.cycling.data.cache.PlaylistSquareCache
-import com.cycling.domain.model.ImportedPlaylist
-import com.cycling.domain.online.model.MusicInfo
-import com.cycling.domain.online.model.QQMusicChart
-import com.cycling.domain.online.model.SquareCategory
-import com.cycling.domain.online.model.SquareCategoryKind
-import com.cycling.domain.online.model.SquarePage
-import com.cycling.domain.online.model.SquarePlaylist
-import com.cycling.domain.repository.PlaylistSquareRepository
+import com.cycling.core.model.ImportedPlaylist
+import com.cycling.core.model.online.MusicInfo
+import com.cycling.core.model.online.QQMusicChart
+import com.cycling.core.model.online.SquareCategory
+import com.cycling.core.model.online.SquareCategoryKind
+import com.cycling.core.model.online.SquarePage
+import com.cycling.core.model.online.SquarePlaylist
+import com.cycling.core.domain.repository.PlaylistSquareRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers

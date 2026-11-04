@@ -6,9 +6,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.cycling.domain.model.SortOrder
-import com.cycling.domain.model.ViewMode
-import com.cycling.domain.repository.SongsPreferencesRepository
+import com.cycling.core.model.SortOrder
+import com.cycling.core.model.ViewMode
+import com.cycling.core.domain.repository.SongsPreferencesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.first
 import javax.inject.Inject

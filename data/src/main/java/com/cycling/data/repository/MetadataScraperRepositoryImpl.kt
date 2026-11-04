@@ -1,16 +1,16 @@
 package com.cycling.data.repository
 
-import com.cycling.domain.model.CoverCandidate
-import com.cycling.domain.model.ScrapeField
-import com.cycling.domain.model.ScrapeOutcome
-import com.cycling.domain.model.ScrapeTarget
-import com.cycling.domain.model.Song
-import com.cycling.domain.model.TagUpdate
-import com.cycling.domain.repository.AudioMetadataRepository
-import com.cycling.domain.repository.CoverRepository
-import com.cycling.domain.repository.MetadataScraperRepository
-import com.cycling.domain.repository.SongRepository
-import com.cycling.domain.scrape.ScrapeMatch
+import com.cycling.core.model.CoverCandidate
+import com.cycling.core.model.ScrapeField
+import com.cycling.core.model.ScrapeOutcome
+import com.cycling.core.model.ScrapeTarget
+import com.cycling.core.model.Song
+import com.cycling.core.model.TagUpdate
+import com.cycling.core.domain.repository.AudioMetadataRepository
+import com.cycling.core.domain.repository.CoverRepository
+import com.cycling.core.domain.repository.MetadataScraperRepository
+import com.cycling.core.domain.repository.SongRepository
+import com.cycling.core.domain.scrape.ScrapeMatch
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.coroutines.cancellation.CancellationException

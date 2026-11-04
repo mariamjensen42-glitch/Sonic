@@ -1,10 +1,10 @@
 package com.cycling.data.repository
 
-import com.cycling.data.local.dao.PlayUrlCacheDao
-import com.cycling.data.local.entity.PlayUrlCacheEntity
-import com.cycling.domain.online.model.MusicQuality
-import com.cycling.domain.online.model.PlaySource
-import com.cycling.domain.repository.PlayUrlCacheRepository
+import com.cycling.core.database.dao.PlayUrlCacheDao
+import com.cycling.core.database.entity.PlayUrlCacheEntity
+import com.cycling.core.model.online.MusicQuality
+import com.cycling.core.model.online.PlaySource
+import com.cycling.core.domain.repository.PlayUrlCacheRepository
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.serialization.builtins.MapSerializer

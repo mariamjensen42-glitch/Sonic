@@ -22,7 +22,7 @@ with the code, in which case the code wins.** Known drift:
 | Release signing via `key.properties` | 两条路都认：**环境变量优先**（`SONIC_STORE_FILE` / `SONIC_STORE_PASSWORD` / `SONIC_KEY_ALIAS` / `SONIC_KEY_PASSWORD`，CI 用），其次仓库根的 `key.properties`（本地用，`storeFile` 相对 `:app`）。两者都没有时回落 **debug 签名**并打 warning，所以本地 `assembleRelease` 能出包，但产物不能发布 |
 | `domain/.../lyrics/exporter/` exists | Deleted from the working tree |
 | `spotify-clone-jetpack-compose-main/` reference project | Not present |
-| Turbine asserts Flow behaviour | Declared in `:data` and `:presentation`, imported by no test |
+| Turbine asserts Flow behaviour | Declared in `:data` and `:feature:*`, imported by no test |
 | All UseCases are `@Singleton` with `operator fun invoke` | Only `GetLyricsUseCase` is `@Singleton`; `ScanMusicUseCase`, `SearchHistoryUseCase`, `SongQueryUseCase` expose named methods instead |
 | Metadata reading/writing is mp3agic (MP3) | `net.jthink:jaudiotagger` 统一处理：MP3 / FLAC / OGG-Vorbis / MP4-M4A / WAV / AIFF / WMA / DSF 读写，DFF 只读；Opus 与裸 AAC 退到 `MediaMetadataRetriever` 拿基础字段（不可写）。只有 `:data` 的 `AudioMetadataHelper` 与 `EmbeddedLyricsHelper` 用它。`:taglib` 模块已删除 |
 | Root `README.md` / `CONTRIBUTING.md` tech-stack versions | Two Kotlin/Compose generations behind — trust `gradle/libs.versions.toml` |
@@ -39,16 +39,17 @@ with the code, in which case the code wins.** Known drift:
 ./gradlew installDebug          # build + install on device/emulator
 ./gradlew test                  # every module's JVM unit tests
 ./gradlew lint                  # Android Lint
-./gradlew :domain:test          # one module (also :data:, :presentation: — :app: has no tests)
+./gradlew :core:domain:test          # one module (also :data:, :feature:* — :app: has no tests)
 ```
 
-Single test class or method — the test modules (`:domain`, `:data`, `:presentation`) are
-Android libraries, so the task is `testDebugUnitTest`, and `--tests` matches the **literal Kotlin
-name, spaces included**, hence the quoting:
+Single test class or method — `:core:model` / `:core:domain` are **pure Kotlin/JVM** so the task is
+`test`; `:data` / `:feature:*` are Android libraries, so the task is `testDebugUnitTest`.
+`--tests` matches the **literal Kotlin name, spaces included**, hence the quoting:
 
 ```bash
-./gradlew :domain:testDebugUnitTest --tests "com.cycling.domain.lyrics.parser.LrcParserTest"
-./gradlew :domain:testDebugUnitTest --tests "com.cycling.domain.lyrics.parser.LrcParserTest.parse standard LRC lyrics correctly"
+./gradlew :core:domain:test --tests "com.cycling.core.domain.lyrics.parser.LrcParserTest"
+./gradlew :core:domain:test --tests "com.cycling.core.domain.lyrics.parser.LrcParserTest.parse standard LRC lyrics correctly"
+./gradlew :feature:player:testDebugUnitTest --tests "com.cycling.feature.player.PlayerViewModelTest"
 ```
 
 Instrumented tests exist only in `:data` and need a device:
@@ -114,7 +115,7 @@ so `setShuffleEnabled` must be applied **before** `setQueue`.
 
 ### Navigation 3, and the one ViewModel that outlives it
 
-`presentation/src/main/java/com/cycling/presentation/navigation/` is worth reading before touching
+`core/navigation/src/main/java/com/cycling/core/navigation/` + `app/src/main/java/com/cycling/sonic/AppNavGraph.kt` are worth reading before touching
 any screen. `NavigationState` holds **not one backstack but a map of them**, one per top-level tab:
 
 ```kotlin
@@ -308,7 +309,7 @@ audio effects, sleep timer, lyrics providers), `songs_preferences` (list/grid, s
 `SettingsRepository` deliberately exposes **one `Flow` per setting rather than a
 `Flow<AppSettings>` snapshot** — a single snapshot would re-emit the equalizer state on every
 theme change and recompose every screen. Don't "simplify" it into one. Audio effects are stored as
-flat scalar keys because `:domain` has no serialization plugin, so the one list (EQ band levels)
+flat scalar keys because `:core:domain` has no serialization plugin, so the one list (EQ band levels)
 is a comma-separated string; every read clamps or falls back, because a bad preference must never
 reach ExoPlayer. Watch the band-count assumption: it is device-dependent.
 
@@ -316,12 +317,13 @@ reach ExoPlayer. Watch the band-count assumption: it is device-dependent.
 
 JUnit 4 + MockK, `runTest { advanceUntilIdle() }`, backticked behaviour-describing method names,
 test trees mirroring `main`. `TestDispatcherRule` is **duplicated** in
-`data/src/test/java/com/cycling/data/util/` and `presentation/src/test/java/com/cycling/presentation/util/`
-because fixtures don't cross modules — the same reason `SongFixture` (in `:domain`) is not reused
-by the presentation tests, which build songs with private inline helpers. `FakePlaybackEngine`
+`data/src/test/java/com/cycling/data/util/` and `core/testing/src/main/kotlin/com/cycling/core/testing/`
+because fixtures don't cross modules — the same reason `SongFixture` (now in `:core:model`'s
+`testFixtures` source set, consumed via `testImplementation(testFixtures(project(":core:model")))`)
+is not reused by the feature tests, which build songs with private inline helpers. `FakePlaybackEngine`
 stands in for ExoPlayer in `PlayerManagerTest` and deliberately does not model shuffle ordering.
 
-Coverage is uneven: `:app` has **no tests at all**, `:domain` and `:presentation` have no
+Coverage is uneven: `:app` has **no tests at all**, `:core:domain` and `:feature:*` have no
 instrumented tests, and only parser/player/repository/ViewModel layers are covered. Turbine is on
 the test classpath but unused — assert Flows by collecting inside `runTest`.
 
@@ -369,7 +371,7 @@ the test classpath but unused — assert Flows by collecting inside `runTest`.
   `core/ui/components` (`filled = true` for emphasis/selected, `false` for rest); codepoints live in
   `SymbolIconName`. The `material-icons-extended` dependency and every `Icons.*` call are gone, and
   the font is a subset built by `scripts/subset-fonts.py` — add the codepoint there when adding an
-  icon. The hand-drawn `:presentation` vector drawables and the `ic_spotify_*` app drawables were
+  icon. The hand-drawn `:core:designsystem` vector drawables and the `ic_spotify_*` app drawables were
   deleted during the Material 3 Expressive migration; the only remaining drawables are the launcher
   icon (`ic_launcher_background` / `ic_launcher_foreground`).
 - Latin type is Roboto Flex (static regular/medium/bold subsets built by `scripts/subset-fonts.py`);

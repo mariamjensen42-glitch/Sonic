@@ -1,0 +1,1759 @@
+Initialized native services in: E:\AndroidDev\Gradle\native
+Initialized jansi services in: E:\AndroidDev\Gradle\native
+The client will now receive all logging from the daemon (pid: 51132). The daemon log file: E:\AndroidDev\Gradle\daemon\9.5.0\daemon-51132.out.log
+Starting 3rd build in daemon [uptime: 4 mins 51.547 secs, performance: 100%, GC rate: 0.00/s, heap usage: 0% of 2 GiB]
+Using 12 worker leases.
+Operational build model parameters: {cachingModelBuilding=false, configurationCache=false, configurationCacheDisabledReason=null, configurationCacheParallelLoad=false, configurationCacheParallelStore=false, configureOnDemand=false, invalidateCoupledProjects=false, isolatedProjects=false, modelAsProjectDependency=false, modelBuilding=false, parallelModelBuilding=false, parallelProjectConfiguration=false, parallelProjectExecution=false, resilientModelBuilding=false}
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\9.5.0\fileHashes\fileHashes.bin
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\buildOutputCleanup\outputFiles.bin
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\9.5.0\fileHashes\resourceHashesCache.bin
+Now considering [D:\Programming\Kotlin\Sonic, D:\Programming\Kotlin\Sonic\build-logic] as hierarchies to watch
+Watching the file system is configured to be enabled if available
+File system watching is active
+Starting Build
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0']
+Settings evaluated using settings file 'D:\Programming\Kotlin\Sonic\settings.gradle.kts'.
+Now considering [D:\Programming\Kotlin\Sonic\build-logic, D:\Programming\Kotlin\Sonic] as hierarchies to watch
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\build-logic\.gradle\buildOutputCleanup\outputFiles.bin
+Projects loaded. Root project using build file 'D:\Programming\Kotlin\Sonic\build.gradle.kts'.
+Included projects: [root project 'Sonic', project ':app', project ':benchmark', project ':core', project ':data', project ':feature', project ':core:database', project ':core:datastore', project ':core:designsystem', project ':core:domain', project ':core:lyrics', project ':core:model', project ':core:navigation', project ':core:network', project ':core:online', project ':core:player', project ':core:testing', project ':core:ui', project ':feature:account', project ':feature:ai', project ':feature:albumdetail', project ':feature:albums', project ':feature:artistdetail', project ':feature:artists', project ':feature:download', project ':feature:equalizer', project ':feature:folder', project ':feature:home', project ':feature:leaderboard', project ':feature:mymusic', project ':feature:onlinesources', project ':feature:player', project ':feature:playlistdetail', project ':feature:scrape', project ':feature:search', project ':feature:settings', project ':feature:songdetail', project ':feature:songs', project ':feature:square', project ':feature:stats', project ':feature:widget']
+
+> Configure project :build-logic
+Evaluating project ':build-logic' using build file 'D:\Programming\Kotlin\Sonic\build-logic\build.gradle'.
+
+> Configure project :build-logic:convention
+Evaluating project ':build-logic:convention' using build file 'D:\Programming\Kotlin\Sonic\build-logic\convention\build.gradle.kts'.
+Resolved plugin [id: 'org.gradle.kotlin.kotlin-dsl', version: '6.5.7']
+Build 228543af-e68b-4ec9-a0f9-3fe4c4cc1a58 is started
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+file or directory 'D:\Programming\Kotlin\Sonic\build-logic\convention\src\main\java', not found
+Registering project ':build-logic' in composite build. Will substitute for module ':build-logic'.
+Registering project ':build-logic:convention' in composite build. Will substitute for module 'com.cycling.sonic.buildlogic:convention'.
+
+> Configure project :
+Evaluating root project 'Sonic' using build file 'D:\Programming\Kotlin\Sonic\build.gradle.kts'.
+Resolved plugin [id: 'com.android.application', version: '9.3.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.10', apply: false]
+Resolved plugin [id: 'com.google.devtools.ksp', version: '2.3.13', apply: false]
+Resolved plugin [id: 'com.android.library', version: '9.3.0', apply: false]
+Resolved plugin [id: 'com.google.dagger.hilt.android', version: '2.60.1', apply: false]
+Resolved plugin [id: 'com.android.test', version: '9.3.0', apply: false]
+Resolved plugin [id: 'org.jetbrains.kotlin.android', version: '2.4.10', apply: false]
+
+> Configure project :app
+Evaluating project ':app' using build file 'D:\Programming\Kotlin\Sonic\app\build.gradle.kts'.
+Resolved plugin [id: 'com.android.application', version: '9.3.0']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.compose', version: '2.4.10']
+Resolved plugin [id: 'com.google.devtools.ksp', version: '2.3.13']
+Resolved plugin [id: 'com.google.dagger.hilt.android', version: '2.60.1']
+Build 082b5f74-61ae-4bc6-865d-5a9039394cdb is started
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :benchmark
+Evaluating project ':benchmark' using build file 'D:\Programming\Kotlin\Sonic\benchmark\build.gradle.kts'.
+Resolved plugin [id: 'com.android.test', version: '9.3.0']
+Using default execution profile
+
+> Configure project :core
+Evaluating project ':core' using build file 'D:\Programming\Kotlin\Sonic\core\build.gradle'.
+Resolve mutations for :build-logic:convention:checkKotlinGradlePluginConfigurationErrors (Thread[#176,Execution worker,5,main]) started.
+:build-logic:convention:checkKotlinGradlePluginConfigurationErrors (Thread[#176,Execution worker,5,main]) started.
+
+> Task :build-logic:convention:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':build-logic:convention:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :build-logic:convention:compileKotlin (Thread[#176,Execution worker,5,main]) started.
+:build-logic:convention:compileKotlin (Thread[#176,Execution worker,5,main]) started.
+
+> Task :build-logic:convention:compileKotlin UP-TO-DATE
+Caching disabled for task ':build-logic:convention:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':build-logic:convention:compileKotlin' as it is up-to-date.
+Resolve mutations for :build-logic:convention:compileJava (Thread[#176,Execution worker,5,main]) started.
+:build-logic:convention:compileJava (Thread[#176,Execution worker,5,main]) started.
+
+> Task :build-logic:convention:compileJava NO-SOURCE
+Skipping task ':build-logic:convention:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :build-logic:convention:pluginDescriptors (Thread[#176,Execution worker,5,main]) started.
+:build-logic:convention:pluginDescriptors (Thread[#176,Execution worker,5,main]) started.
+
+> Task :build-logic:convention:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':build-logic:convention:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':build-logic:convention:pluginDescriptors' as it is up-to-date.
+Resolve mutations for :build-logic:convention:processResources (Thread[#176,Execution worker,5,main]) started.
+:build-logic:convention:processResources (Thread[#176,Execution worker,5,main]) started.
+
+> Task :build-logic:convention:processResources UP-TO-DATE
+Caching disabled for task ':build-logic:convention:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':build-logic:convention:processResources' as it is up-to-date.
+Resolve mutations for :build-logic:convention:classes (Thread[#176,Execution worker,5,main]) started.
+:build-logic:convention:classes (Thread[#176,Execution worker,5,main]) started.
+
+> Task :build-logic:convention:classes UP-TO-DATE
+Skipping task ':build-logic:convention:classes' as it has no actions.
+Resolve mutations for :build-logic:convention:jar (Thread[#176,Execution worker,5,main]) started.
+:build-logic:convention:jar (Thread[#176,Execution worker,5,main]) started.
+
+> Task :build-logic:convention:jar UP-TO-DATE
+Caching disabled for task ':build-logic:convention:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':build-logic:convention:jar' as it is up-to-date.
+
+> Configure project :data
+Evaluating project ':data' using build file 'D:\Programming\Kotlin\Sonic\data\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.hilt']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\build-logic\.gradle\9.5.0\executionHistory\executionHistory.bin
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\9.5.0\fileHashes\fileHashes.bin
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\9.5.0\fileHashes\resourceHashesCache.bin
+Using default execution profile
+
+> Configure project :feature
+Evaluating project ':feature' using build file 'D:\Programming\Kotlin\Sonic\feature\build.gradle'.
+
+> Configure project :core:database
+Evaluating project ':core:database' using build file 'D:\Programming\Kotlin\Sonic\core\database\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.room']
+Resolved plugin [id: 'sonic.android.hilt']
+Using default execution profile
+
+> Configure project :core:datastore
+Evaluating project ':core:datastore' using build file 'D:\Programming\Kotlin\Sonic\core\datastore\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.hilt']
+Using default execution profile
+
+> Configure project :core:designsystem
+Evaluating project ':core:designsystem' using build file 'D:\Programming\Kotlin\Sonic\core\designsystem\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.compose']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :core:domain
+Evaluating project ':core:domain' using build file 'D:\Programming\Kotlin\Sonic\core\domain\build.gradle.kts'.
+Resolved plugin [id: 'sonic.jvm.library']
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\9.5.0\fileHashes\fileHashes.bin
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\9.5.0\fileHashes\resourceHashesCache.bin
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :core:lyrics
+Evaluating project ':core:lyrics' using build file 'D:\Programming\Kotlin\Sonic\core\lyrics\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.hilt']
+Using default execution profile
+
+> Configure project :core:model
+Evaluating project ':core:model' using build file 'D:\Programming\Kotlin\Sonic\core\model\build.gradle.kts'.
+Resolved plugin [id: 'sonic.jvm.library']
+Resolved plugin [id: 'org.gradle.java-test-fixtures']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testFixturesKotlinScriptDef
+
+> Configure project :core:navigation
+Evaluating project ':core:navigation' using build file 'D:\Programming\Kotlin\Sonic\core\navigation\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.compose']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :core:network
+Evaluating project ':core:network' using build file 'D:\Programming\Kotlin\Sonic\core\network\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.hilt']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Using default execution profile
+
+> Configure project :core:online
+Evaluating project ':core:online' using build file 'D:\Programming\Kotlin\Sonic\core\online\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.hilt']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '2.4.10']
+Using default execution profile
+
+> Configure project :core:player
+Evaluating project ':core:player' using build file 'D:\Programming\Kotlin\Sonic\core\player\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.hilt']
+Using default execution profile
+
+> Configure project :core:testing
+Evaluating project ':core:testing' using build file 'D:\Programming\Kotlin\Sonic\core\testing\build.gradle.kts'.
+Resolved plugin [id: 'sonic.jvm.library']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :core:ui
+Evaluating project ':core:ui' using build file 'D:\Programming\Kotlin\Sonic\core\ui\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.library']
+Resolved plugin [id: 'sonic.android.compose']
+Resolved plugin [id: 'sonic.android.hilt']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:account
+Evaluating project ':feature:account' using build file 'D:\Programming\Kotlin\Sonic\feature\account\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:ai
+Evaluating project ':feature:ai' using build file 'D:\Programming\Kotlin\Sonic\feature\ai\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:albumdetail
+Evaluating project ':feature:albumdetail' using build file 'D:\Programming\Kotlin\Sonic\feature\albumdetail\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:albums
+Evaluating project ':feature:albums' using build file 'D:\Programming\Kotlin\Sonic\feature\albums\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:artistdetail
+Evaluating project ':feature:artistdetail' using build file 'D:\Programming\Kotlin\Sonic\feature\artistdetail\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:artists
+Evaluating project ':feature:artists' using build file 'D:\Programming\Kotlin\Sonic\feature\artists\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:download
+Evaluating project ':feature:download' using build file 'D:\Programming\Kotlin\Sonic\feature\download\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:equalizer
+Evaluating project ':feature:equalizer' using build file 'D:\Programming\Kotlin\Sonic\feature\equalizer\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:folder
+Evaluating project ':feature:folder' using build file 'D:\Programming\Kotlin\Sonic\feature\folder\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:home
+Evaluating project ':feature:home' using build file 'D:\Programming\Kotlin\Sonic\feature\home\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:leaderboard
+Evaluating project ':feature:leaderboard' using build file 'D:\Programming\Kotlin\Sonic\feature\leaderboard\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:mymusic
+Evaluating project ':feature:mymusic' using build file 'D:\Programming\Kotlin\Sonic\feature\mymusic\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:onlinesources
+Evaluating project ':feature:onlinesources' using build file 'D:\Programming\Kotlin\Sonic\feature\onlinesources\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:player
+Evaluating project ':feature:player' using build file 'D:\Programming\Kotlin\Sonic\feature\player\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:playlistdetail
+Evaluating project ':feature:playlistdetail' using build file 'D:\Programming\Kotlin\Sonic\feature\playlistdetail\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:scrape
+Evaluating project ':feature:scrape' using build file 'D:\Programming\Kotlin\Sonic\feature\scrape\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:search
+Evaluating project ':feature:search' using build file 'D:\Programming\Kotlin\Sonic\feature\search\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:settings
+Evaluating project ':feature:settings' using build file 'D:\Programming\Kotlin\Sonic\feature\settings\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:songdetail
+Evaluating project ':feature:songdetail' using build file 'D:\Programming\Kotlin\Sonic\feature\songdetail\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:songs
+Evaluating project ':feature:songs' using build file 'D:\Programming\Kotlin\Sonic\feature\songs\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:square
+Evaluating project ':feature:square' using build file 'D:\Programming\Kotlin\Sonic\feature\square\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:stats
+Evaluating project ':feature:stats' using build file 'D:\Programming\Kotlin\Sonic\feature\stats\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+
+> Configure project :feature:widget
+Evaluating project ':feature:widget' using build file 'D:\Programming\Kotlin\Sonic\feature\widget\build.gradle.kts'.
+Resolved plugin [id: 'sonic.android.feature']
+Using default execution profile
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+Detected Android Gradle Plugin compose compiler configuration
+All projects evaluated.
+Task path ':feature:stats:kspDebugKotlin' matched project ':feature:stats'
+Task name matched 'kspDebugKotlin'
+Selected primary task 'kspDebugKotlin' from project :feature:stats
+Tasks to be executed: [task ':core:domain:checkKotlinGradlePluginConfigurationErrors', task ':core:model:checkKotlinGradlePluginConfigurationErrors', task ':core:model:compileKotlin', task ':core:model:compileJava', task ':core:model:processResources', task ':core:model:classes', task ':core:model:jar', task ':core:domain:compileKotlin', task ':core:domain:compileJava', task ':core:domain:processResources', task ':core:domain:classes', task ':core:domain:jar', task ':data:preBuild', task ':data:preDebugBuild', task ':data:generateDebugResources', task ':data:packageDebugResources', task ':data:processDebugNavigationResources', task ':data:parseDebugLocalResources', task ':data:generateDebugRFile', task ':core:database:preBuild', task ':core:database:preDebugBuild', task ':core:database:generateDebugResources', task ':core:database:packageDebugResources', task ':core:database:processDebugNavigationResources', task ':core:database:parseDebugLocalResources', task ':core:database:generateDebugRFile', task ':core:database:kspDebugKotlin', task ':core:database:compileDebugKotlin', task ':core:database:javaPreCompileDebug', task ':core:database:compileDebugJavaWithJavac', task ':core:database:transformDebugClassesWithAsm', task ':core:database:bundleLibCompileToJarDebug', task ':core:datastore:preBuild', task ':core:datastore:preDebugBuild', task ':core:datastore:generateDebugResources', task ':core:datastore:packageDebugResources', task ':core:datastore:processDebugNavigationResources', task ':core:datastore:parseDebugLocalResources', task ':core:datastore:generateDebugRFile', task ':core:database:bundleLibRuntimeToJarDebug', task ':core:datastore:kspDebugKotlin', task ':core:datastore:compileDebugKotlin', task ':core:datastore:javaPreCompileDebug', task ':core:datastore:compileDebugJavaWithJavac', task ':core:datastore:transformDebugClassesWithAsm', task ':core:datastore:bundleLibCompileToJarDebug', task ':core:lyrics:preBuild', task ':core:lyrics:preDebugBuild', task ':core:lyrics:generateDebugResources', task ':core:lyrics:packageDebugResources', task ':core:lyrics:processDebugNavigationResources', task ':core:lyrics:parseDebugLocalResources', task ':core:lyrics:generateDebugRFile', task ':core:lyrics:kspDebugKotlin', task ':core:lyrics:compileDebugKotlin', task ':core:lyrics:javaPreCompileDebug', task ':core:lyrics:compileDebugJavaWithJavac', task ':core:lyrics:transformDebugClassesWithAsm', task ':core:lyrics:bundleLibCompileToJarDebug', task ':core:network:preBuild', task ':core:network:preDebugBuild', task ':core:network:generateDebugResources', task ':core:network:packageDebugResources', task ':core:network:processDebugNavigationResources', task ':core:network:parseDebugLocalResources', task ':core:network:generateDebugRFile', task ':core:datastore:bundleLibRuntimeToJarDebug', task ':core:network:kspDebugKotlin', task ':core:network:compileDebugKotlin', task ':core:network:javaPreCompileDebug', task ':core:network:compileDebugJavaWithJavac', task ':core:network:transformDebugClassesWithAsm', task ':core:network:bundleLibCompileToJarDebug', task ':core:online:preBuild', task ':core:online:preDebugBuild', task ':core:online:generateDebugResources', task ':core:online:packageDebugResources', task ':core:online:processDebugNavigationResources', task ':core:online:parseDebugLocalResources', task ':core:online:generateDebugRFile', task ':core:network:bundleLibRuntimeToJarDebug', task ':core:online:kspDebugKotlin', task ':core:online:compileDebugKotlin', task ':core:online:javaPreCompileDebug', task ':core:online:compileDebugJavaWithJavac', task ':core:online:transformDebugClassesWithAsm', task ':core:online:bundleLibCompileToJarDebug', task ':core:player:preBuild', task ':core:player:preDebugBuild', task ':core:player:generateDebugResources', task ':core:player:packageDebugResources', task ':core:player:processDebugNavigationResources', task ':core:player:parseDebugLocalResources', task ':core:player:generateDebugRFile', task ':core:online:bundleLibRuntimeToJarDebug', task ':core:player:kspDebugKotlin', task ':core:player:compileDebugKotlin', task ':core:player:javaPreCompileDebug', task ':core:player:compileDebugJavaWithJavac', task ':core:player:transformDebugClassesWithAsm', task ':core:player:bundleLibCompileToJarDebug', task ':data:kspDebugKotlin', task ':data:compileDebugKotlin', task ':data:javaPreCompileDebug', task ':data:compileDebugJavaWithJavac', task ':core:lyrics:bundleLibRuntimeToJarDebug', task ':core:player:bundleLibRuntimeToJarDebug', task ':data:transformDebugClassesWithAsm', task ':data:bundleLibCompileToJarDebug', task ':core:designsystem:preBuild', task ':core:designsystem:preDebugBuild', task ':core:designsystem:generateDebugResources', task ':core:designsystem:packageDebugResources', task ':core:designsystem:processDebugNavigationResources', task ':core:designsystem:parseDebugLocalResources', task ':core:designsystem:generateDebugRFile', task ':core:designsystem:compileDebugKotlin', task ':core:designsystem:javaPreCompileDebug', task ':core:designsystem:compileDebugJavaWithJavac', task ':core:designsystem:bundleLibCompileToJarDebug', task ':core:navigation:preBuild', task ':core:navigation:preDebugBuild', task ':core:navigation:generateDebugResources', task ':core:navigation:packageDebugResources', task ':core:navigation:processDebugNavigationResources', task ':core:navigation:parseDebugLocalResources', task ':core:navigation:generateDebugRFile', task ':core:navigation:compileDebugKotlin', task ':core:navigation:javaPreCompileDebug', task ':core:navigation:compileDebugJavaWithJavac', task ':core:navigation:bundleLibCompileToJarDebug', task ':core:ui:preBuild', task ':core:ui:preDebugBuild', task ':core:ui:generateDebugResources', task ':core:ui:packageDebugResources', task ':core:ui:processDebugNavigationResources', task ':core:ui:parseDebugLocalResources', task ':core:ui:generateDebugRFile', task ':core:designsystem:bundleLibRuntimeToJarDebug', task ':core:ui:kspDebugKotlin', task ':core:ui:compileDebugKotlin', task ':core:ui:javaPreCompileDebug', task ':core:ui:compileDebugJavaWithJavac', task ':core:ui:transformDebugClassesWithAsm', task ':core:ui:bundleLibCompileToJarDebug', task ':feature:stats:preBuild', task ':feature:stats:preDebugBuild', task ':feature:stats:generateDebugResources', task ':feature:stats:packageDebugResources', task ':feature:stats:processDebugNavigationResources', task ':feature:stats:parseDebugLocalResources', task ':feature:stats:generateDebugRFile', task ':feature:stats:kspDebugKotlin']
+Tasks that were excluded: []
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+work action Parameters of IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:domain:checkKotlinGradlePluginConfigurationErrors (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:domain:checkKotlinGradlePluginConfigurationErrors (Thread[#179,Execution worker Thread 4,5,main]) started.
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\9.5.0\executionHistory\executionHistory.bin
+
+> Task :core:domain:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':core:domain:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :core:model:checkKotlinGradlePluginConfigurationErrors (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:model:checkKotlinGradlePluginConfigurationErrors (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:model:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':core:model:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :core:model:compileKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:model:compileKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:model:compileKotlin UP-TO-DATE
+Invalidating in-memory cache of D:\Programming\Kotlin\Sonic\.gradle\buildOutputCleanup\outputFiles.bin
+Caching disabled for task ':core:model:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':core:model:compileKotlin' as it is up-to-date.
+Resolve mutations for :core:model:compileJava (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:model:compileJava (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:model:compileJava NO-SOURCE
+Skipping task ':core:model:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :core:model:processResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:model:processResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:model:processResources NO-SOURCE
+Skipping task ':core:model:processResources' as it has no source files and no previous output files.
+Resolve mutations for :core:model:classes (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:model:classes (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:model:classes UP-TO-DATE
+Skipping task ':core:model:classes' as it has no actions.
+Resolve mutations for :core:model:jar (Thread[#180,Execution worker Thread 5,5,main]) started.
+:core:model:jar (Thread[#180,Execution worker Thread 5,5,main]) started.
+
+> Task :core:model:jar UP-TO-DATE
+Caching disabled for task ':core:model:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':core:model:jar' as it is up-to-date.
+work action resolve model.jar (project :core:model) (Thread[#180,Execution worker Thread 5,5,main]) started.
+Resolve mutations for :core:domain:compileKotlin (Thread[#180,Execution worker Thread 5,5,main]) started.
+IdentityTransform (Thread[#185,Execution worker Thread 10,5,main]) started.
+IdentityTransform (Thread[#181,Execution worker Thread 6,5,main]) started.
+:core:domain:compileKotlin (Thread[#180,Execution worker Thread 5,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+IdentityTransform (Thread[#182,Execution worker Thread 7,5,main]) started.
+IdentityTransform (Thread[#186,Execution worker Thread 11,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+IdentityTransform (Thread[#182,Execution worker Thread 7,5,main]) started.
+IdentityTransform (Thread[#184,Execution worker Thread 9,5,main]) started.
+IdentityTransform (Thread[#177,Execution worker Thread 2,5,main]) started.
+IdentityTransform (Thread[#178,Execution worker Thread 3,5,main]) started.
+IdentityTransform (Thread[#176,Execution worker,5,main]) started.
+IdentityTransform (Thread[#184,Execution worker Thread 9,5,main]) started.
+IdentityTransform (Thread[#175,included builds,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+IdentityTransform (Thread[#186,Execution worker Thread 11,5,main]) started.
+IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:domain:compileKotlin UP-TO-DATE
+Caching disabled for task ':core:domain:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':core:domain:compileKotlin' as it is up-to-date.
+Resolve mutations for :core:domain:compileJava (Thread[#180,Execution worker Thread 5,5,main]) started.
+:core:domain:compileJava (Thread[#180,Execution worker Thread 5,5,main]) started.
+
+> Task :core:domain:compileJava NO-SOURCE
+Skipping task ':core:domain:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :core:domain:processResources (Thread[#180,Execution worker Thread 5,5,main]) started.
+:core:domain:processResources (Thread[#180,Execution worker Thread 5,5,main]) started.
+
+> Task :core:domain:processResources NO-SOURCE
+Skipping task ':core:domain:processResources' as it has no source files and no previous output files.
+Resolve mutations for :core:domain:classes (Thread[#180,Execution worker Thread 5,5,main]) started.
+:core:domain:classes (Thread[#180,Execution worker Thread 5,5,main]) started.
+
+> Task :core:domain:classes UP-TO-DATE
+Skipping task ':core:domain:classes' as it has no actions.
+Resolve mutations for :core:domain:jar (Thread[#180,Execution worker Thread 5,5,main]) started.
+:core:domain:jar (Thread[#180,Execution worker Thread 5,5,main]) started.
+
+> Task :core:domain:jar UP-TO-DATE
+Caching disabled for task ':core:domain:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':core:domain:jar' as it is up-to-date.
+work action resolve domain.jar (project :core:domain) (Thread[#180,Execution worker Thread 5,5,main]) started.
+IdentityTransform (Thread[#180,Execution worker Thread 5,5,main]) started.
+Resolve mutations for :data:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+IdentityTransform (Thread[#176,Execution worker,5,main]) started.
+IdentityTransform (Thread[#175,included builds,5,main]) started.
+IdentityTransform (Thread[#182,Execution worker Thread 7,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+IdentityTransform (Thread[#175,included builds,5,main]) started.
+IdentityTransform (Thread[#182,Execution worker Thread 7,5,main]) started.
+IdentityTransform (Thread[#184,Execution worker Thread 9,5,main]) started.
+IdentityTransform (Thread[#175,included builds,5,main]) started.
+IdentityTransform (Thread[#177,Execution worker Thread 2,5,main]) started.
+IdentityTransform (Thread[#182,Execution worker Thread 7,5,main]) started.
+IdentityTransform (Thread[#183,Execution worker Thread 8,5,main]) started.
+:data:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+IdentityTransform (Thread[#186,Execution worker Thread 11,5,main]) started.
+
+> Task :data:preBuild UP-TO-DATE
+Skipping task ':data:preBuild' as it has no actions.
+Resolve mutations for :data:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:data:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+IdentityTransform (Thread[#179,Execution worker Thread 4,5,main]) started.
+IdentityTransform (Thread[#181,Execution worker Thread 6,5,main]) started.
+
+> Task :data:preDebugBuild UP-TO-DATE
+Skipping task ':data:preDebugBuild' as it has no actions.
+Resolve mutations for :data:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:data:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :data:generateDebugResources UP-TO-DATE
+Caching disabled for task ':data:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':data:generateDebugResources' as it is up-to-date.
+Resolve mutations for :data:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:data:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :data:packageDebugResources UP-TO-DATE
+Caching disabled for task ':data:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':data:packageDebugResources' as it is up-to-date.
+Resolve mutations for :data:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:data:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :data:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':data:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':data:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :data:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:data:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :data:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':data:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':data:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :data:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+:data:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :data:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':data:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':data:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:database:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:preBuild UP-TO-DATE
+Skipping task ':core:database:preBuild' as it has no actions.
+Resolve mutations for :core:database:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:preDebugBuild UP-TO-DATE
+Skipping task ':core:database:preDebugBuild' as it has no actions.
+Resolve mutations for :core:database:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:database:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:database:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:database:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:database:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:database:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:database:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:database:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:database:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:database:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:database:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:database:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:database:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:database:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:database:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:database:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':core:database:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:database:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:database:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\java', not found
+Custom actions are attached to task ':core:database:compileDebugKotlin'.
+Caching disabled for task ':core:database:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:database:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:database:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:database:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:database:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:database:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:compileDebugJavaWithJavac
+Custom actions are attached to task ':core:database:compileDebugJavaWithJavac'.
+Caching disabled for task ':core:database:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':core:database:compileDebugJavaWithJavac' is not up-to-date because:
+  Input property 'options.compilerArgumentProviders.$0.generatedModuleFile' file E:\AndroidDev\Gradle\caches\9.5.0\transforms\5b0cdd8fcd969d86fa3aa64bd9274988\transformed\output\jdkImage\lib\modules has changed.
+The input changes require a full rebuild for incremental task ':core:database:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain 'E:\AndroidDev\Gradle\jdks\azul_systems__inc_-21-amd64-windows.2'.
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\database\src\debug\java', not found
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.014 secs.
+Created classpath snapshot for incremental compilation in 0.007 secs.
+Resolve mutations for :core:database:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':core:database:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':core:database:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :core:database:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:database:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:database:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:database) (Thread[#185,Execution worker Thread 10,5,main]) started.
+Resolve mutations for :core:datastore:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:preBuild UP-TO-DATE
+Skipping task ':core:datastore:preBuild' as it has no actions.
+Resolve mutations for :core:datastore:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:preDebugBuild UP-TO-DATE
+Skipping task ':core:datastore:preDebugBuild' as it has no actions.
+Resolve mutations for :core:datastore:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:datastore:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:datastore:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:datastore:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:datastore:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:datastore:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:datastore:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:datastore:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:datastore:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:datastore:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:datastore:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:datastore:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:datastore:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:datastore:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:datastore:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:database:bundleLibRuntimeToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:database:bundleLibRuntimeToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:database:bundleLibRuntimeToJarDebug UP-TO-DATE
+Caching disabled for task ':core:database:bundleLibRuntimeToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:database:bundleLibRuntimeToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:database) (Thread[#185,Execution worker Thread 10,5,main]) started.
+Resolve mutations for :core:datastore:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':core:datastore:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:datastore:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:datastore:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\java', not found
+Custom actions are attached to task ':core:datastore:compileDebugKotlin'.
+Caching disabled for task ':core:datastore:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:datastore:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:datastore:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:datastore:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:datastore:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:datastore:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:compileDebugJavaWithJavac
+Custom actions are attached to task ':core:datastore:compileDebugJavaWithJavac'.
+Caching disabled for task ':core:datastore:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':core:datastore:compileDebugJavaWithJavac' is not up-to-date because:
+  Input property 'options.compilerArgumentProviders.$0.generatedModuleFile' file E:\AndroidDev\Gradle\caches\9.5.0\transforms\5b0cdd8fcd969d86fa3aa64bd9274988\transformed\output\jdkImage\lib\modules has changed.
+The input changes require a full rebuild for incremental task ':core:datastore:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain 'E:\AndroidDev\Gradle\jdks\azul_systems__inc_-21-amd64-windows.2'.
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\datastore\build\generated\ksp\debug\kotlin', not found
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.004 secs.
+Created classpath snapshot for incremental compilation in 0.01 secs.
+Resolve mutations for :core:datastore:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':core:datastore:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':core:datastore:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :core:datastore:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:datastore:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:datastore:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:datastore) (Thread[#185,Execution worker Thread 10,5,main]) started.
+Resolve mutations for :core:lyrics:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:preBuild UP-TO-DATE
+Skipping task ':core:lyrics:preBuild' as it has no actions.
+Resolve mutations for :core:lyrics:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:preDebugBuild UP-TO-DATE
+Skipping task ':core:lyrics:preDebugBuild' as it has no actions.
+Resolve mutations for :core:lyrics:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:lyrics:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:lyrics:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:lyrics:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:lyrics:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:lyrics:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:lyrics:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:lyrics:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:lyrics:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:lyrics:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:lyrics:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':core:lyrics:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:lyrics:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\lyrics\src\debug\java', not found
+Custom actions are attached to task ':core:lyrics:compileDebugKotlin'.
+Caching disabled for task ':core:lyrics:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:lyrics:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:lyrics:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:lyrics:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:compileDebugJavaWithJavac NO-SOURCE
+Skipping task ':core:lyrics:compileDebugJavaWithJavac' as it has no source files and no previous output files.
+Resolve mutations for :core:lyrics:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':core:lyrics:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':core:lyrics:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :core:lyrics:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:lyrics:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:lyrics:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:lyrics:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:lyrics:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:lyrics) (Thread[#185,Execution worker Thread 10,5,main]) started.
+Resolve mutations for :core:network:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:preBuild UP-TO-DATE
+Skipping task ':core:network:preBuild' as it has no actions.
+Resolve mutations for :core:network:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:preDebugBuild UP-TO-DATE
+Skipping task ':core:network:preDebugBuild' as it has no actions.
+Resolve mutations for :core:network:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:network:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:network:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:network:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:packageDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:network:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:network:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:network:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:processDebugNavigationResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:network:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:network:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:network:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:parseDebugLocalResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:network:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:network:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:network:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:generateDebugRFile (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:network:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:network:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:datastore:bundleLibRuntimeToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:datastore:bundleLibRuntimeToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:datastore:bundleLibRuntimeToJarDebug UP-TO-DATE
+Caching disabled for task ':core:datastore:bundleLibRuntimeToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:datastore:bundleLibRuntimeToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:datastore) (Thread[#185,Execution worker Thread 10,5,main]) started.
+Resolve mutations for :core:network:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:kspDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':core:network:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:network:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:network:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:compileDebugKotlin (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\java', not found
+Custom actions are attached to task ':core:network:compileDebugKotlin'.
+Caching disabled for task ':core:network:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:network:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:network:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:javaPreCompileDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:network:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:network:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:network:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:compileDebugJavaWithJavac (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:compileDebugJavaWithJavac
+Custom actions are attached to task ':core:network:compileDebugJavaWithJavac'.
+Caching disabled for task ':core:network:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':core:network:compileDebugJavaWithJavac' is not up-to-date because:
+  Input property 'options.compilerArgumentProviders.$0.generatedModuleFile' file E:\AndroidDev\Gradle\caches\9.5.0\transforms\5b0cdd8fcd969d86fa3aa64bd9274988\transformed\output\jdkImage\lib\modules has changed.
+The input changes require a full rebuild for incremental task ':core:network:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain 'E:\AndroidDev\Gradle\jdks\azul_systems__inc_-21-amd64-windows.2'.
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\network\build\generated\ksp\debug\kotlin', not found
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.016 secs.
+Created classpath snapshot for incremental compilation in 0.008 secs.
+Resolve mutations for :core:network:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:transformDebugClassesWithAsm (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':core:network:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':core:network:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :core:network:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:network:bundleLibCompileToJarDebug (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:network:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:network:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:network:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:network) (Thread[#185,Execution worker Thread 10,5,main]) started.
+Resolve mutations for :core:online:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:online:preBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:online:preBuild UP-TO-DATE
+Skipping task ':core:online:preBuild' as it has no actions.
+Resolve mutations for :core:online:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:online:preDebugBuild (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:online:preDebugBuild UP-TO-DATE
+Skipping task ':core:online:preDebugBuild' as it has no actions.
+Resolve mutations for :core:online:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+:core:online:generateDebugResources (Thread[#185,Execution worker Thread 10,5,main]) started.
+
+> Task :core:online:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:online:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:online:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:online:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:online:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:online:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:online:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:online:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:online:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:online:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:online:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:online:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:online:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:online:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:online:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:network:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:network:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:network:bundleLibRuntimeToJarDebug UP-TO-DATE
+Caching disabled for task ':core:network:bundleLibRuntimeToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:network:bundleLibRuntimeToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:network) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:online:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':core:online:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:online:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:online:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\java', not found
+Custom actions are attached to task ':core:online:compileDebugKotlin'.
+Caching disabled for task ':core:online:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:online:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:online:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:online:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:online:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:online:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:compileDebugJavaWithJavac
+Custom actions are attached to task ':core:online:compileDebugJavaWithJavac'.
+Caching disabled for task ':core:online:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':core:online:compileDebugJavaWithJavac' is not up-to-date because:
+  Input property 'options.compilerArgumentProviders.$0.generatedModuleFile' file E:\AndroidDev\Gradle\caches\9.5.0\transforms\5b0cdd8fcd969d86fa3aa64bd9274988\transformed\output\jdkImage\lib\modules has changed.
+The input changes require a full rebuild for incremental task ':core:online:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain 'E:\AndroidDev\Gradle\jdks\azul_systems__inc_-21-amd64-windows.2'.
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\online\build\generated\ksp\debug\kotlin', not found
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.005 secs.
+Created classpath snapshot for incremental compilation in 0.006 secs.
+Resolve mutations for :core:online:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':core:online:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':core:online:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :core:online:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:online:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:online:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:online) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:player:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:preBuild UP-TO-DATE
+Skipping task ':core:player:preBuild' as it has no actions.
+Resolve mutations for :core:player:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:preDebugBuild UP-TO-DATE
+Skipping task ':core:player:preDebugBuild' as it has no actions.
+Resolve mutations for :core:player:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:player:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:player:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:player:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:player:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:player:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:player:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:player:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:player:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:player:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:player:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:player:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:player:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:player:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:player:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:online:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:online:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:online:bundleLibRuntimeToJarDebug UP-TO-DATE
+Caching disabled for task ':core:online:bundleLibRuntimeToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:online:bundleLibRuntimeToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:online) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:player:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':core:player:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:player:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:player:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\java', not found
+Custom actions are attached to task ':core:player:compileDebugKotlin'.
+Caching disabled for task ':core:player:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:player:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:player:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:player:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:player:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:player:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:compileDebugJavaWithJavac
+Custom actions are attached to task ':core:player:compileDebugJavaWithJavac'.
+Caching disabled for task ':core:player:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':core:player:compileDebugJavaWithJavac' is not up-to-date because:
+  Input property 'options.compilerArgumentProviders.$0.generatedModuleFile' file E:\AndroidDev\Gradle\caches\9.5.0\transforms\5b0cdd8fcd969d86fa3aa64bd9274988\transformed\output\jdkImage\lib\modules has changed.
+The input changes require a full rebuild for incremental task ':core:player:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain 'E:\AndroidDev\Gradle\jdks\azul_systems__inc_-21-amd64-windows.2'.
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\main\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\player\build\generated\ksp\debug\kotlin', not found
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.008 secs.
+Created classpath snapshot for incremental compilation in 0.013 secs.
+Resolve mutations for :core:player:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':core:player:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':core:player:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :core:player:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:player:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:player:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:player) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :data:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:data:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :data:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':data:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':data:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :data:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:data:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :data:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\java', not found
+Custom actions are attached to task ':data:compileDebugKotlin'.
+Caching disabled for task ':data:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':data:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :data:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:data:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :data:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':data:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':data:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :data:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+:data:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :data:compileDebugJavaWithJavac
+Custom actions are attached to task ':data:compileDebugJavaWithJavac'.
+Caching disabled for task ':data:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':data:compileDebugJavaWithJavac' is not up-to-date because:
+  Input property 'options.compilerArgumentProviders.$0.generatedModuleFile' file E:\AndroidDev\Gradle\caches\9.5.0\transforms\5b0cdd8fcd969d86fa3aa64bd9274988\transformed\output\jdkImage\lib\modules has changed.
+The input changes require a full rebuild for incremental task ':data:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain 'E:\AndroidDev\Gradle\jdks\azul_systems__inc_-21-amd64-windows.2'.
+file or directory 'D:\Programming\Kotlin\Sonic\data\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\data\build\generated\ksp\debug\kotlin', not found
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.012 secs.
+Created classpath snapshot for incremental compilation in 0.01 secs.
+Resolve mutations for :core:lyrics:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:lyrics:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:lyrics:bundleLibRuntimeToJarDebug UP-TO-DATE
+Caching disabled for task ':core:lyrics:bundleLibRuntimeToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:lyrics:bundleLibRuntimeToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:lyrics) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:player:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:player:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:player:bundleLibRuntimeToJarDebug UP-TO-DATE
+Caching disabled for task ':core:player:bundleLibRuntimeToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:player:bundleLibRuntimeToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:player) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :data:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+:data:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :data:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':data:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':data:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :data:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:data:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :data:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':data:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':data:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :data) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:designsystem:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:preBuild UP-TO-DATE
+Skipping task ':core:designsystem:preBuild' as it has no actions.
+Resolve mutations for :core:designsystem:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:preDebugBuild UP-TO-DATE
+Skipping task ':core:designsystem:preDebugBuild' as it has no actions.
+Resolve mutations for :core:designsystem:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:designsystem:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:designsystem:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:designsystem:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:designsystem:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:designsystem:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:designsystem:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:designsystem:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:designsystem:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:designsystem:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:designsystem:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:designsystem:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:designsystem:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:designsystem:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:designsystem:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:designsystem:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\designsystem\src\debug\java', not found
+Custom actions are attached to task ':core:designsystem:compileDebugKotlin'.
+Caching disabled for task ':core:designsystem:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:designsystem:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:designsystem:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:designsystem:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:designsystem:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:designsystem:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:compileDebugJavaWithJavac NO-SOURCE
+Skipping task ':core:designsystem:compileDebugJavaWithJavac' as it has no source files and no previous output files.
+Resolve mutations for :core:designsystem:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:designsystem:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:designsystem:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:designsystem) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:navigation:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:preBuild UP-TO-DATE
+Skipping task ':core:navigation:preBuild' as it has no actions.
+Resolve mutations for :core:navigation:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:preDebugBuild UP-TO-DATE
+Skipping task ':core:navigation:preDebugBuild' as it has no actions.
+Resolve mutations for :core:navigation:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:navigation:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:navigation:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:navigation:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:navigation:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:navigation:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:navigation:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:navigation:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:navigation:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:navigation:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:navigation:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:navigation:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:navigation:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:navigation:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:navigation:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:navigation:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\navigation\src\debug\java', not found
+Custom actions are attached to task ':core:navigation:compileDebugKotlin'.
+Caching disabled for task ':core:navigation:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:navigation:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:navigation:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:navigation:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:navigation:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:navigation:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:compileDebugJavaWithJavac NO-SOURCE
+Skipping task ':core:navigation:compileDebugJavaWithJavac' as it has no source files and no previous output files.
+Resolve mutations for :core:navigation:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:navigation:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:navigation:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:navigation:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:navigation:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:navigation) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:ui:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:preBuild UP-TO-DATE
+Skipping task ':core:ui:preBuild' as it has no actions.
+Resolve mutations for :core:ui:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:preDebugBuild UP-TO-DATE
+Skipping task ':core:ui:preDebugBuild' as it has no actions.
+Resolve mutations for :core:ui:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:generateDebugResources UP-TO-DATE
+Caching disabled for task ':core:ui:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:ui:generateDebugResources' as it is up-to-date.
+Resolve mutations for :core:ui:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:packageDebugResources UP-TO-DATE
+Caching disabled for task ':core:ui:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':core:ui:packageDebugResources' as it is up-to-date.
+Resolve mutations for :core:ui:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':core:ui:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':core:ui:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :core:ui:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':core:ui:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':core:ui:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :core:ui:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':core:ui:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':core:ui:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :core:designsystem:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:designsystem:bundleLibRuntimeToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:designsystem:bundleLibRuntimeToJarDebug UP-TO-DATE
+Caching disabled for task ':core:designsystem:bundleLibRuntimeToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:designsystem:bundleLibRuntimeToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:designsystem) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :core:ui:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':core:ui:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:ui:kspDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:ui:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:compileDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:compileDebugKotlin UP-TO-DATE
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\main\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\kotlin', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\java', not found
+Custom actions are attached to task ':core:ui:compileDebugKotlin'.
+Caching disabled for task ':core:ui:compileDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':core:ui:compileDebugKotlin' as it is up-to-date.
+Resolve mutations for :core:ui:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:javaPreCompileDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':core:ui:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':core:ui:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :core:ui:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:compileDebugJavaWithJavac (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:compileDebugJavaWithJavac
+Custom actions are attached to task ':core:ui:compileDebugJavaWithJavac'.
+Caching disabled for task ':core:ui:compileDebugJavaWithJavac' because:
+  Build cache is disabled
+Task ':core:ui:compileDebugJavaWithJavac' is not up-to-date because:
+  Input property 'options.compilerArgumentProviders.$0.generatedModuleFile' file E:\AndroidDev\Gradle\caches\9.5.0\transforms\5b0cdd8fcd969d86fa3aa64bd9274988\transformed\output\jdkImage\lib\modules has changed.
+The input changes require a full rebuild for incremental task ':core:ui:compileDebugJavaWithJavac'.
+Compilation mode: in-process compilation
+Full recompilation is required because no incremental change information is available. This is usually caused by clean builds or changing compiler arguments.
+Compiling with toolchain 'E:\AndroidDev\Gradle\jdks\azul_systems__inc_-21-amd64-windows.2'.
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\src\debug\java', not found
+file or directory 'D:\Programming\Kotlin\Sonic\core\ui\build\generated\ksp\debug\kotlin', not found
+Compiling with JDK Java compiler API.
+Class dependency analysis for incremental compilation took 0.004 secs.
+Created classpath snapshot for incremental compilation in 0.011 secs.
+Resolve mutations for :core:ui:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:transformDebugClassesWithAsm (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:transformDebugClassesWithAsm UP-TO-DATE
+Caching disabled for task ':core:ui:transformDebugClassesWithAsm' because:
+  Build cache is disabled
+Skipping task ':core:ui:transformDebugClassesWithAsm' as it is up-to-date.
+Resolve mutations for :core:ui:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+:core:ui:bundleLibCompileToJarDebug (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :core:ui:bundleLibCompileToJarDebug UP-TO-DATE
+Caching disabled for task ':core:ui:bundleLibCompileToJarDebug' because:
+  Build cache is disabled
+  Simple merging task
+Skipping task ':core:ui:bundleLibCompileToJarDebug' as it is up-to-date.
+work action resolve classes.jar (project :core:ui) (Thread[#179,Execution worker Thread 4,5,main]) started.
+Resolve mutations for :feature:stats:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:preBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:preBuild UP-TO-DATE
+Skipping task ':feature:stats:preBuild' as it has no actions.
+Resolve mutations for :feature:stats:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:preDebugBuild (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:preDebugBuild UP-TO-DATE
+Skipping task ':feature:stats:preDebugBuild' as it has no actions.
+Resolve mutations for :feature:stats:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:generateDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:generateDebugResources UP-TO-DATE
+Caching disabled for task ':feature:stats:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':feature:stats:generateDebugResources' as it is up-to-date.
+Resolve mutations for :feature:stats:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:packageDebugResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:packageDebugResources UP-TO-DATE
+Caching disabled for task ':feature:stats:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':feature:stats:packageDebugResources' as it is up-to-date.
+Resolve mutations for :feature:stats:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:processDebugNavigationResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':feature:stats:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':feature:stats:processDebugNavigationResources' as it is up-to-date.
+Resolve mutations for :feature:stats:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:parseDebugLocalResources (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':feature:stats:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':feature:stats:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :feature:stats:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:generateDebugRFile (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':feature:stats:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':feature:stats:generateDebugRFile' as it is up-to-date.
+Resolve mutations for :feature:stats:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+:feature:stats:kspDebugKotlin (Thread[#179,Execution worker Thread 4,5,main]) started.
+
+> Task :feature:stats:kspDebugKotlin UP-TO-DATE
+Caching disabled for task ':feature:stats:kspDebugKotlin' because:
+  Build cache is disabled
+Skipping task ':feature:stats:kspDebugKotlin' as it is up-to-date.
+Build 228543af-e68b-4ec9-a0f9-3fe4c4cc1a58 is closed
+Build 082b5f74-61ae-4bc6-865d-5a9039394cdb is closed
+
+BUILD SUCCESSFUL in 12s
+124 actionable tasks: 7 executed, 117 up-to-date
+Watched directory hierarchies: [D:\Programming\Kotlin\Sonic]
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

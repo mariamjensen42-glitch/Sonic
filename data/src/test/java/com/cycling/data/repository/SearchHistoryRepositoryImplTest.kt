@@ -1,7 +1,7 @@
 package com.cycling.data.repository
 
-import com.cycling.data.local.dao.SearchHistoryDao
-import com.cycling.data.local.entity.SearchHistoryEntity
+import com.cycling.core.database.dao.SearchHistoryDao
+import com.cycling.core.database.entity.SearchHistoryEntity
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every

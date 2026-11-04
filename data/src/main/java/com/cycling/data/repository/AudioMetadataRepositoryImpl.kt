@@ -1,13 +1,13 @@
 package com.cycling.data.repository
 
-import com.cycling.data.local.dao.SongMetadataDao
-import com.cycling.data.local.metadata.AudioMetadataHelper
-import com.cycling.data.mapper.mergeWith
-import com.cycling.data.mapper.toSongMetadataEntity
-import com.cycling.data.mapper.toTagUpdate
-import com.cycling.domain.model.AudioMetadata
-import com.cycling.domain.model.TagUpdate
-import com.cycling.domain.repository.AudioMetadataRepository
+import com.cycling.core.database.dao.SongMetadataDao
+import com.cycling.core.database.metadata.AudioMetadataHelper
+import com.cycling.core.database.mapper.mergeWith
+import com.cycling.core.database.mapper.toSongMetadataEntity
+import com.cycling.core.database.mapper.toTagUpdate
+import com.cycling.core.model.AudioMetadata
+import com.cycling.core.model.TagUpdate
+import com.cycling.core.domain.repository.AudioMetadataRepository
 import timber.log.Timber
 import javax.inject.Inject
 import javax.inject.Singleton

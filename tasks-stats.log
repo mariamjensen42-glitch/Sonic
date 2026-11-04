@@ -1,0 +1,269 @@
+> Task :build-logic:convention:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:convention:compileKotlin UP-TO-DATE
+> Task :build-logic:convention:compileJava NO-SOURCE
+> Task :build-logic:convention:pluginDescriptors UP-TO-DATE
+> Task :build-logic:convention:processResources UP-TO-DATE
+> Task :build-logic:convention:classes UP-TO-DATE
+> Task :build-logic:convention:jar UP-TO-DATE
+
+> Task :feature:stats:tasks
+
+------------------------------------------------------------
+Tasks runnable from project ':feature:stats'
+------------------------------------------------------------
+
+Android tasks
+-------------
+signingReport - Displays the signing info for the base and test modules
+
+Build tasks
+-----------
+assemble - Assemble main outputs for all the variants.
+assembleAndroidTest - Assembles all the Test applications.
+assembleUnitTest - Assembles all the unit test applications.
+build - Assembles and tests this project.
+buildDependents - Assembles and tests this project and all projects that depend on it.
+buildNeeded - Assembles and tests this project and all projects it depends on.
+clean - Deletes the build directory.
+compileDebugAndroidTestSources
+compileDebugSources
+compileDebugUnitTestSources
+compileReleaseSources
+extractDebugAnnotations - Extracts Android annotations for the debug variant into the archive file
+extractReleaseAnnotations - Extracts Android annotations for the release variant into the archive file
+
+Help tasks
+----------
+artifactTransforms - Displays the Artifact Transforms that can be executed in project ':feature:stats'.
+buildEnvironment - Displays all buildscript dependencies declared in project ':feature:stats'.
+dependencies - Displays all dependencies declared in project ':feature:stats'.
+dependencyInsight - Displays the insight into a specific dependency in project ':feature:stats'.
+help - Displays a help message.
+javaToolchains - Displays the detected java toolchains.
+kotlinDslAccessorsReport - Prints the Kotlin code for accessing the currently available project extensions.
+outgoingVariants - Displays the outgoing variants of project ':feature:stats'.
+projects - Displays the sub-projects of project ':feature:stats'.
+properties - Displays the properties of project ':feature:stats'.
+resolvableConfigurations - Displays the configurations that can be resolved in project ':feature:stats'.
+tasks - Displays the tasks runnable from project ':feature:stats'.
+
+Install tasks
+-------------
+installDebugAndroidTest - Installs the android (on device) tests for the Debug build.
+uninstallAll - Uninstall all applications.
+uninstallDebugAndroidTest - Uninstalls the android (on device) tests for the Debug build.
+
+Verification tasks
+------------------
+check - Runs all checks.
+checkJetifier - Checks whether Jetifier is needed for the current project
+connectedAndroidTest - Installs and runs instrumentation tests for all flavors on connected devices.
+connectedCheck - Runs all device checks on currently connected devices.
+connectedDebugAndroidTest - Installs and runs the tests for debug on connected devices.
+deviceAndroidTest - Installs and runs instrumentation tests using all Device Providers.
+deviceCheck - Runs all device checks using Device Providers and Test Servers.
+lint - Runs lint on the default variant.
+lintDebug - Print text output from the corresponding lint report task
+lintFix - Runs lint on the default variant and applies any safe suggestions to the source code.
+lintRelease - Print text output from the corresponding lint report task
+test - Run unit tests for all variants.
+testDebugUnitTest - Run unit tests for the debug build.
+updateLintBaseline - Updates the lint baseline using the default variant.
+
+Other tasks
+-----------
+analyzeDebugAndroidTestDependencies
+analyzeDebugDependencies
+analyzeDebugUnitTestDependencies
+analyzeReleaseDependencies
+assembleDebug - Assembles main output for variant debug
+assembleDebugAndroidTest - Assembles main output for variant debugAndroidTest
+assembleDebugUnitTest - Assembles main output for variant debugUnitTest
+assembleRelease - Assembles main output for variant release
+bundleDebugAar - Assembles a bundle containing the library in debug.
+bundleDebugLocalLintAar - Assembles a bundle containing the library in debug.
+bundleLibCompileToJarDebug
+bundleLibCompileToJarRelease
+bundleLibRuntimeToDirDebug
+bundleLibRuntimeToDirRelease
+bundleLibRuntimeToJarDebug
+bundleLibRuntimeToJarRelease
+bundleReleaseAar - Assembles a bundle containing the library in release.
+bundleReleaseLocalLintAar - Assembles a bundle containing the library in release.
+checkDebugAarMetadata
+checkDebugAndroidTestAarMetadata
+checkDebugAndroidTestDuplicateClasses
+checkDebugManifest
+checkReleaseAarMetadata
+checkReleaseManifest
+compileDebugAndroidTestJavaWithJavac
+compileDebugAndroidTestKotlin
+compileDebugAndroidTestNavigationResources
+compileDebugJavaWithJavac
+compileDebugKotlin
+compileDebugLibraryResources
+compileDebugNavigationResources
+compileDebugUnitTestJavaWithJavac
+compileDebugUnitTestKotlin
+compileLint
+compileLintChecks
+compileReleaseJavaWithJavac
+compileReleaseKotlin
+compileReleaseLibraryResources
+compileReleaseNavigationResources
+compressDebugAndroidTestAssets
+consumeConfigAttr
+copyDebugJniLibsProjectAndLocalJars
+copyDebugJniLibsProjectOnly
+copyReleaseJniLibsProjectAndLocalJars
+copyReleaseJniLibsProjectOnly
+createDebugAndroidTestApkListingFileRedirect
+createFullJarDebug
+createFullJarRelease
+createMockableJar
+desugarDebugAndroidTestFileDependencies
+dexBuilderDebugAndroidTest
+exportDebugConsumerProguardFiles
+exportReleaseConsumerProguardFiles
+extractDebugSupportedLocales
+extractDeepLinksDebug
+extractDeepLinksForAarDebug
+extractDeepLinksForAarRelease
+extractDeepLinksRelease
+extractProguardFiles
+extractReleaseSupportedLocales
+generateDebugAndroidTestAssets
+generateDebugAndroidTestGlobalSynthetics
+generateDebugAndroidTestLintModel
+generateDebugAndroidTestResources
+generateDebugAndroidTestRFile
+generateDebugAndroidTestSources
+generateDebugAssets
+generateDebugExternalPublicTxt
+generateDebugLintModel
+generateDebugLintReportModel
+generateDebugLintVitalModel
+generateDebugResources
+generateDebugRFile
+generateDebugSources
+generateDebugUnitTestAssets
+generateDebugUnitTestLintModel
+generateDebugUnitTestResources
+generateDebugUnitTestSources
+generateDebugUnitTestStubRFile
+generateReleaseAssets
+generateReleaseExternalPublicTxt
+generateReleaseLintModel
+generateReleaseLintReportModel
+generateReleaseLintVitalModel
+generateReleaseResources
+generateReleaseRFile
+generateReleaseSources
+hiltAggregateDepsDebugAndroidTest
+hiltAggregateDepsDebugUnitTest
+hiltCollectClassesDebugAndroidTest
+hiltCollectClassesDebugUnitTest
+hiltJavaCompileDebugAndroidTest
+hiltJavaCompileDebugUnitTest
+javaPreCompileDebug
+javaPreCompileDebugAndroidTest
+javaPreCompileDebugUnitTest
+javaPreCompileRelease
+kspDebugAndroidTestKotlin
+kspDebugKotlin
+kspDebugUnitTestKotlin
+kspReleaseKotlin
+lintAnalyzeDebug - Run lint analysis on the debug component
+lintAnalyzeDebugAndroidTest - Run lint analysis on the debugAndroidTest component
+lintAnalyzeDebugUnitTest - Run lint analysis on the debugUnitTest component
+lintAnalyzeRelease - Run lint analysis on the release component
+lintFixDebug - Fix lint on the debug variant
+lintFixRelease - Fix lint on the release variant
+lintReportDebug - Run lint on the debug variant
+lintReportRelease - Run lint on the release variant
+lintVitalAnalyzeDebug - Run lint analysis with only the fatal issues enabled on the debug variant
+lintVitalAnalyzeRelease - Run lint analysis with only the fatal issues enabled on the release variant
+mapDebugAndroidTestSourceSetPaths
+mapDebugSourceSetPaths
+mapReleaseSourceSetPaths
+mergeDebugAndroidTestAssets
+mergeDebugAndroidTestGeneratedProguardFiles
+mergeDebugAndroidTestJavaResource
+mergeDebugAndroidTestJniLibFolders
+mergeDebugAndroidTestManifest
+mergeDebugAndroidTestNativeLibs
+mergeDebugAndroidTestResources
+mergeDebugAssets
+mergeDebugConsumerProguardFiles
+mergeDebugGeneratedProguardFiles
+mergeDebugJavaResource
+mergeDebugJniLibFolders
+mergeDebugNativeLibs
+mergeDebugResources
+mergeExtDexDebugAndroidTest
+mergeLibDexDebugAndroidTest
+mergeProjectDexDebugAndroidTest
+mergeReleaseAssets
+mergeReleaseConsumerProguardFiles
+mergeReleaseGeneratedProguardFiles
+mergeReleaseJavaResource
+mergeReleaseJniLibFolders
+mergeReleaseNativeLibs
+mergeReleaseResources
+packageDebugAndroidTest
+packageDebugAndroidTestResources
+packageDebugRenderscript
+packageDebugResources
+packageReleaseRenderscript
+packageReleaseResources
+parseDebugAndroidTestLocalResources
+parseDebugLocalResources
+parseReleaseLocalResources
+preBuild
+preDebugAndroidTestBuild
+preDebugBuild
+preDebugUnitTestBuild
+prepareDebugArtProfile
+prepareLintJarForPublish
+prepareReleaseArtProfile
+preReleaseBuild
+processDebugAndroidTestJavaRes
+processDebugAndroidTestManifest
+processDebugAndroidTestNavigationResources
+processDebugAndroidTestResources
+processDebugJavaRes
+processDebugManifest
+processDebugNavigationResources
+processDebugUnitTestJavaRes
+processReleaseJavaRes
+processReleaseManifest
+processReleaseNavigationResources
+resolveConfigAttr
+signingConfigWriterDebugAndroidTest
+stripDebugAndroidTestDebugSymbols
+stripDebugDebugSymbols
+stripReleaseDebugSymbols
+syncDebugLibJars
+syncReleaseLibJars
+transformDebugAndroidTestClassesWithAsm
+transformDebugClassesWithAsm
+transformDebugUnitTestClassesWithAsm
+transformReleaseClassesWithAsm
+updateLintBaselineDebug - Update the lint baseline using the debug variant
+updateLintBaselineRelease - Update the lint baseline using the release variant
+validateSigningDebugAndroidTest
+verifyReleaseResources
+writeDebugAarMetadata
+writeDebugAndroidTestSigningConfigVersions
+writeDebugLintModelMetadata
+writeReleaseAarMetadata
+writeReleaseLintModelMetadata
+
+Rules
+-----
+Pattern: clean<TaskName>: Cleans the output files of a task.
+Pattern: build<ConfigurationName>: Assembles the artifacts of a configuration.
+
+BUILD SUCCESSFUL in 4s
+5 actionable tasks: 1 executed, 4 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.5.0/userguide/configuration_cache_enabling.html

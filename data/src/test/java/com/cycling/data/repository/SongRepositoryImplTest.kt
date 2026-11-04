@@ -1,15 +1,15 @@
 package com.cycling.data.repository
 
-import com.cycling.data.local.dao.LyricsIndexDao
-import com.cycling.data.local.dao.SongDao
-import com.cycling.data.local.dao.SongStateDao
-import com.cycling.data.local.entity.SongEntity
-import com.cycling.data.local.entity.SongStateEntity
-import com.cycling.data.local.mediastore.MediaStoreHelper
+import com.cycling.core.database.dao.LyricsIndexDao
+import com.cycling.core.database.dao.SongDao
+import com.cycling.core.database.dao.SongStateDao
+import com.cycling.core.database.entity.SongEntity
+import com.cycling.core.database.entity.SongStateEntity
+import com.cycling.core.database.mediastore.MediaStoreHelper
 import com.cycling.data.local.saf.SafFolderBrowser
-import com.cycling.data.local.scanner.SongLibraryWriter
-import com.cycling.domain.repository.ExcludedFolderRepository
-import com.cycling.domain.repository.RecordingFilterRepository
+import com.cycling.core.database.scanner.SongLibraryWriter
+import com.cycling.core.domain.repository.ExcludedFolderRepository
+import com.cycling.core.domain.repository.RecordingFilterRepository
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -408,7 +408,7 @@ class SongRepositoryImplTest {
     private fun createSong(
         id: Long = 1L,
         path: String = "/storage/emulated/0/Music/test.mp3"
-    ) = com.cycling.domain.model.Song(
+    ) = com.cycling.core.model.Song(
         id = id,
         title = "Test Song",
         artist = "Test Artist",

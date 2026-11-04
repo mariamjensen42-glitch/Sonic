@@ -35,30 +35,30 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.cycling.core.ui.apple.AppleTheme
-import com.cycling.core.ui.theme.LocalSonMaterialEnabled
-import com.cycling.core.ui.theme.SonLayout
-import com.cycling.core.ui.theme.SonicTheme
-import com.cycling.core.ui.theme.SonWallpaperBackdrop
-import com.cycling.presentation.navigation.AppNavGraph
-import com.cycling.presentation.navigation.AppleBottomNavigationBar
-import com.cycling.presentation.navigation.Navigator
-import com.cycling.presentation.navigation.Screen
-import com.cycling.presentation.navigation.SettingsDestination
-import com.cycling.presentation.navigation.rememberBottomNavTabs
-import com.cycling.presentation.navigation.rememberNavigationState
-import com.cycling.presentation.permissions.MediaLibraryPermission
-import com.cycling.presentation.player.ArtworkFlightEnd
-import com.cycling.presentation.player.LocalPlayerArtworkTransition
-import com.cycling.presentation.player.MiniPlayer
-import com.cycling.presentation.player.PlayerArtworkFlight
-import com.cycling.presentation.player.PlayerArtworkTransition
-import com.cycling.presentation.player.PlayerIntent
-import com.cycling.presentation.player.PlayerMotion
-import com.cycling.presentation.player.PlayerOverlay
-import com.cycling.presentation.player.PlayerViewMode
-import com.cycling.presentation.player.PlayerViewModel
-import com.cycling.presentation.player.rememberArtworkBackdrop
+import com.cycling.core.designsystem.apple.AppleTheme
+import com.cycling.core.designsystem.theme.LocalSonMaterialEnabled
+import com.cycling.core.designsystem.theme.SonLayout
+import com.cycling.core.designsystem.theme.SonicTheme
+import com.cycling.core.designsystem.theme.SonWallpaperBackdrop
+import com.cycling.sonic.AppNavGraph
+import com.cycling.core.navigation.AppleBottomNavigationBar
+import com.cycling.core.navigation.Navigator
+import com.cycling.core.navigation.Screen
+import com.cycling.core.navigation.SettingsDestination
+import com.cycling.core.navigation.rememberBottomNavTabs
+import com.cycling.core.navigation.rememberNavigationState
+import com.cycling.core.ui.permissions.MediaLibraryPermission
+import com.cycling.feature.player.ArtworkFlightEnd
+import com.cycling.feature.player.LocalPlayerArtworkTransition
+import com.cycling.feature.player.MiniPlayer
+import com.cycling.feature.player.PlayerArtworkFlight
+import com.cycling.feature.player.PlayerArtworkTransition
+import com.cycling.feature.player.PlayerIntent
+import com.cycling.feature.player.PlayerMotion
+import com.cycling.feature.player.PlayerOverlay
+import com.cycling.feature.player.PlayerViewMode
+import com.cycling.feature.player.PlayerViewModel
+import com.cycling.feature.player.rememberArtworkBackdrop
 import com.cycling.sonic.viewmodel.MainViewModel
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
@@ -185,9 +185,9 @@ private fun needsNotificationPermission(context: Context): Boolean =
 @Composable
 private fun MainScreen(
     navigator: Navigator,
-    navigationState: com.cycling.presentation.navigation.NavigationState,
+    navigationState: com.cycling.core.navigation.NavigationState,
     playerViewModel: PlayerViewModel,
-    playerUiState: com.cycling.presentation.player.PlayerUiState
+    playerUiState: com.cycling.feature.player.PlayerUiState
 ) {
     val currentSong = playerUiState.currentSong
     val hasMiniPlayer = currentSong != null

@@ -10,10 +10,10 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.cycling.domain.model.FolderContent
-import com.cycling.domain.model.FolderItem
-import com.cycling.domain.model.FolderRoot
-import com.cycling.domain.model.Song
+import com.cycling.core.model.FolderContent
+import com.cycling.core.model.FolderItem
+import com.cycling.core.model.FolderRoot
+import com.cycling.core.model.Song
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -34,7 +34,7 @@ private val Context.browsedFoldersStore: DataStore<Preferences> by preferencesDa
  *
  * 已知边界（`ponytail:`）：曲目 id 由文档 uri 哈希出的负数合成，播放计数 / 收藏 /
  * 最近播放这些依赖 Room 行的行为对它们不生效；队列持久化后重启恢复也会丢弃它们
- * （[com.cycling.data.player.PlayerManager] 恢复时按 id 回查 Room）。要补齐就得给
+ * （[com.cycling.core.player.PlayerManager] 恢复时按 id 回查 Room）。要补齐就得给
  * 这些文件也建库，属于"引入媒体库"——与本类的目的相反，故不做。
  */
 @Singleton

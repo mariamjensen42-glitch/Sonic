@@ -1,13 +1,13 @@
 package com.cycling.data.repository
 
-import com.cycling.data.api.DeepSeekApiService
-import com.cycling.data.api.dto.DeepSeekRequest
-import com.cycling.data.store.ApiKeyStore
-import com.cycling.data.store.AiInfoCacheStore
-import com.cycling.domain.model.AiInfo
-import com.cycling.domain.model.AiInfoType
-import com.cycling.domain.model.Song
-import com.cycling.domain.repository.AiRepository
+import com.cycling.core.network.DeepSeekApiService
+import com.cycling.core.network.dto.DeepSeekRequest
+import com.cycling.core.datastore.ApiKeyStore
+import com.cycling.core.datastore.AiInfoCacheStore
+import com.cycling.core.model.AiInfo
+import com.cycling.core.model.AiInfoType
+import com.cycling.core.model.Song
+import com.cycling.core.domain.repository.AiRepository
 import kotlinx.serialization.json.Json
 import timber.log.Timber
 import javax.inject.Inject

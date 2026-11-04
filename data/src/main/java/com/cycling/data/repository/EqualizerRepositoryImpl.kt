@@ -2,15 +2,15 @@ package com.cycling.data.repository
 
 import android.content.Context
 import androidx.datastore.preferences.core.edit
-import com.cycling.data.player.audio.SoftwareEqualizerProcessor
-import com.cycling.data.store.AudioEffectPrefs
-import com.cycling.data.store.audioEffectsDataStore
-import com.cycling.domain.model.AppliedAutoEq
-import com.cycling.domain.model.EqualizerBands
-import com.cycling.domain.model.EqualizerPreset
-import com.cycling.domain.model.EqFilterSpec
-import com.cycling.domain.repository.AutoEqRepository
-import com.cycling.domain.repository.EqualizerRepository
+import com.cycling.core.player.audio.SoftwareEqualizerProcessor
+import com.cycling.core.datastore.AudioEffectPrefs
+import com.cycling.core.datastore.audioEffectsDataStore
+import com.cycling.core.model.AppliedAutoEq
+import com.cycling.core.model.EqualizerBands
+import com.cycling.core.model.EqualizerPreset
+import com.cycling.core.model.EqFilterSpec
+import com.cycling.core.domain.repository.AutoEqRepository
+import com.cycling.core.domain.repository.EqualizerRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

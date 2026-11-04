@@ -146,6 +146,14 @@ timber = { group = "com.jakewharton.timber", name = "timber", version = "5.0.1" 
 
 #testing
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
+
+#javax.inject（纯 Kotlin 模块拿 @Inject / @Singleton 用，不拖整份 Hilt 运行时）
+javax-inject = { group = "javax.inject", name = "javax.inject", version = "1" }
+
+#build-logic 约定插件的编译期依赖（compileOnly，不打进产物）
+android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 
 #benchmark（:benchmark 模块的 macrobenchmark）
@@ -165,3 +173,12 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 android-test = { id = "com.android.test", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+
+#build-logic 产出的约定插件（实现在 build-logic/convention）
+sonic-android-library = { id = "sonic.android.library" }
+sonic-android-compose = { id = "sonic.android.compose" }
+sonic-android-feature = { id = "sonic.android.feature" }
+sonic-android-hilt = { id = "sonic.android.hilt" }
+sonic-android-room = { id = "sonic.android.room" }
+sonic-jvm-library = { id = "sonic.jvm.library" }

@@ -1,16 +1,16 @@
 package com.cycling.data.repository
 
-import com.cycling.data.api.qqmusic.QQMusicAccountApi
-import com.cycling.data.api.qqmusic.QQMusicPhoneAuthClient
-import com.cycling.data.api.qqmusic.QQMusicQrLoginClient
-import com.cycling.data.api.qqmusic.QQMusicQrSession
-import com.cycling.data.api.qqmusic.parseSessionCookie
-import com.cycling.data.store.QQMusicSessionStore
-import com.cycling.domain.model.QQMusicAccount
-import com.cycling.domain.model.QQMusicLoginMethod
-import com.cycling.domain.model.QQMusicQrStatus
-import com.cycling.domain.model.QQMusicQrTicket
-import com.cycling.domain.repository.QQMusicAccountRepository
+import com.cycling.core.network.qqmusic.QQMusicAccountApi
+import com.cycling.core.network.qqmusic.QQMusicPhoneAuthClient
+import com.cycling.core.network.qqmusic.QQMusicQrLoginClient
+import com.cycling.core.network.qqmusic.QQMusicQrSession
+import com.cycling.core.network.qqmusic.parseSessionCookie
+import com.cycling.core.datastore.QQMusicSessionStore
+import com.cycling.core.model.QQMusicAccount
+import com.cycling.core.model.QQMusicLoginMethod
+import com.cycling.core.model.QQMusicQrStatus
+import com.cycling.core.model.QQMusicQrTicket
+import com.cycling.core.domain.repository.QQMusicAccountRepository
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap

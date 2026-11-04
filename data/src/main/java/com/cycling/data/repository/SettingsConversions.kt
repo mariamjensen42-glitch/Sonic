@@ -1,10 +1,10 @@
 package com.cycling.data.repository
 
-import com.cycling.domain.model.LyricsProvider
-import com.cycling.domain.repository.SettingsRepository.Companion.DEFAULT_LYRICS_PROVIDER_ORDER
-import com.cycling.domain.repository.SettingsRepository.Companion.DEFAULT_PLAYBACK_SPEED
-import com.cycling.domain.repository.SettingsRepository.Companion.MAX_PLAYBACK_SPEED
-import com.cycling.domain.repository.SettingsRepository.Companion.MIN_PLAYBACK_SPEED
+import com.cycling.core.model.LyricsProvider
+import com.cycling.core.domain.repository.SettingsRepository.Companion.DEFAULT_LYRICS_PROVIDER_ORDER
+import com.cycling.core.domain.repository.SettingsRepository.Companion.DEFAULT_PLAYBACK_SPEED
+import com.cycling.core.domain.repository.SettingsRepository.Companion.MAX_PLAYBACK_SPEED
+import com.cycling.core.domain.repository.SettingsRepository.Companion.MIN_PLAYBACK_SPEED
 
 /**
  * Pure conversions between DataStore's scalar values and domain types.

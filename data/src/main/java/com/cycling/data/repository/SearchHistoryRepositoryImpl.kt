@@ -1,8 +1,8 @@
 package com.cycling.data.repository
 
-import com.cycling.data.local.dao.SearchHistoryDao
-import com.cycling.data.local.entity.SearchHistoryEntity
-import com.cycling.domain.repository.SearchHistoryRepository
+import com.cycling.core.database.dao.SearchHistoryDao
+import com.cycling.core.database.entity.SearchHistoryEntity
+import com.cycling.core.domain.repository.SearchHistoryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import timber.log.Timber

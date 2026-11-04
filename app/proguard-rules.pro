@@ -14,8 +14,8 @@
 
 # 桌面小组件（Glance）的 receiver 由系统按清单实例化，运行时会用类名反查；
 # Glance 的 ActionCallback 也是按类名从广播里恢复的。
--keep class com.cycling.presentation.widget.SonicWidgetReceiver { *; }
--keep class com.cycling.presentation.widget.SonicWidgetAction { *; }
+-keep class com.cycling.feature.widget.SonicWidgetReceiver { *; }
+-keep class com.cycling.feature.widget.SonicWidgetAction { *; }
 
 # Room 的 schema 校验会读 @Database 类的注解；Room 自带规则覆盖了 DAO/Entity，
 # 但版本号取自 @Database 注解本身，单独保一下注解属性。
