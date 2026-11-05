@@ -2,16 +2,10 @@
 
 package com.cycling.core.designsystem.theme
 
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
@@ -113,22 +107,6 @@ object SonShapeMorph {
         if (clamped <= 0f || scale <= 0f) return RectangleShape
         return RoundedCornerShape(HeroFoldCorner * clamped / scale)
     }
-}
-
-/**
- * 播放键的按压形变。必须传入 FAB 自己的 InteractionSource；按压/取消由组件的
- * clickable 触发，播放/暂停切换不会改变它。弹簧只从 MaterialTheme.motionScheme
- * 取 fastSpatialSpec，不写裸 spring/tween。
- */
-@Composable
-fun rememberPressShapeMorph(interactionSource: InteractionSource): Shape {
-    val pressed by interactionSource.collectIsPressedAsState()
-    val progress by animateFloatAsState(
-        targetValue = if (pressed) 1f else 0f,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec<Float>(),
-        label = "pressShapeMorph"
-    )
-    return SonShapeMorph.pressShape(progress)
 }
 
 /**

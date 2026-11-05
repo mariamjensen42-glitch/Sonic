@@ -2,7 +2,6 @@ package com.cycling.core.designsystem.theme
 
 import android.animation.ValueAnimator
 import android.graphics.Bitmap
-import androidx.compose.foundation.Canvas
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -14,14 +13,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import kotlin.math.PI
@@ -303,106 +300,51 @@ internal object SonMeshGradient {
 }
 
 /**
- * 动态色面在页面上的收束方式。
- *
- * 播放页与歌词页对「安静」的要求不同：播放页的运输控件必须落在干净 surface 上（沿用
- * ADR-0004 的 hero 下沿），歌词页是阅读面，整屏铺开、只压低强度。
- */
-sealed interface SonBackdropFade {
-
-    /** 铺满整屏，不向 surface 收（歌词页）。 */
-    data object None : SonBackdropFade
-
-    /**
-     * 从 [start] 开始向 surface 收，到 [end] 完全收干净（播放页）。
-     * 两个值都是屏幕高度的比例，`0f..1f`。
-     */
-    data class Bottom(val start: Float, val end: Float) : SonBackdropFade
-}
-
-/**
- * 动态色面的几何规则。
- *
- * 时序 token 在 [SonMotionTiming] 里登记（`docs/design/motion.md` 的「时序例外」），
- * 这里只放页面侧需要知道的规则。
- */
-object SonBackdrop {
-
-    /** 播放页的色面收束：hero 下沿之前开始收，运输控件所在的下半屏回到 surface。 */
-    fun heroFade(heroBottom: Dp, screenHeight: Dp): SonBackdropFade.Bottom {
-        val hero = if (screenHeight.value > 0f) {
-            (heroBottom / screenHeight).coerceIn(0f, 1f)
-        } else {
-            HERO_FALLBACK_FRACTION
-        }
-        val start = (hero - 0.04f).coerceIn(0.20f, 0.72f)
-        val end = (hero + 0.26f).coerceIn(start + 0.15f, 0.94f)
-        return SonBackdropFade.Bottom(start = start, end = end)
-    }
-
-    private const val HERO_FALLBACK_FRACTION = 0.55f
-}
-
-/**
  * 封面派生的动态色面：一个缓慢流动的网格渐变，铺在播放页与歌词页的内容之下。
  *
  * 颜色来自**封面上真实取到的几个颜色**（`ArtColorExtractor` 直接用 `androidx.palette` 的
  * vibrant / muted / dominant 档位按色相挑 2~3 个，经 `LocalSonBackdropColors` 注入），
- * 这里只保留色相、把明度归一到固定档位、把彩度夹进 [MIN_ROLE_CHROMA]..[MAX_ROLE_CHROMA] ——
- * 淡封面（奶油色、灰蓝、莫兰迪色）的 swatch 彩度本来就低，抬高之后才看得出来是封面的颜色。
+ * 这里只保留色相、把明度归一到固定档位、把彩度夹进可用区间 —— 淡封面（奶油色、灰蓝、
+ * 莫兰迪色）的 swatch 彩度本来就低，抬高之后才看得出来是封面的颜色。
  * 这不等于配色方案里的 container 角色 —— `SonTonalScheme.Expressive` 会把 secondary /
  * tertiary 的色相旋转 45°~120°，那两档颜色根本不在封面上，铺成背景就会「不像封面」。
  * 没有封面时退回配色方案里的 container 角色。
  *
  * 绘制只用渐变与位图放大，**不使用 blur / RenderEffect / 大面积 graphicsLayer 模糊**
- * （ADR-0004 的硬规则）。
+ * （ADR-0004 的硬规则）。像素怎么算全在 [SonMeshGradient]（纯函数、有单测），这里只负责
+ * 「什么时候推进相位、画到哪一层」。
  *
  * 两条硬约束：
  * - **播放暂停就冻结**：不再请求帧，`dumpsys gfxinfo` 在暂停时应为 0 帧/秒；
  * - **系统关闭动画**（开发者选项或无障碍）时停在第一帧，不做常驻动画。
  *
+ * 画在调用方自己的 `drawBehind` 里，而不是自带 Canvas：给「整页背景、但内容层需要自己
+ * 控制状态栏留白」的页面用（歌词页），把这一层挂在页面根 `Modifier` 上，色面就铺在
+ * padding 之外，而内容仍然在自己的留白里。
+ *
  * @param playing 跟随播放状态；暂停时保持当前帧不动。
- * @param fade 向 surface 收束的方式，见 [SonBackdropFade]。
  * @param dim 整屏压暗的比例：歌词这类阅读面用一点，让文字保持安静。
  */
 @Composable
-fun SonDynamicBackdrop(
-    playing: Boolean,
-    modifier: Modifier = Modifier,
-    fade: SonBackdropFade = SonBackdropFade.None,
-    dim: Float = 0f
-) {
+fun Modifier.sonDynamicBackdrop(playing: Boolean, dim: Float = 0f): Modifier {
     val colorScheme = MaterialTheme.colorScheme
     val palette = rememberBackdropPalette(colorScheme, LocalSonBackdropColors.current)
     val state = rememberBackdropState()
     rememberBackdropFlow(playing, state)
-    Canvas(modifier) {
-        drawBackdrop(state, palette, colorScheme.surface, fade, dim)
+    val surface = colorScheme.surface
+    // 闭包在**绘制阶段**才读 `state.phase`，所以每帧推进相位只触发重绘，不触发重组。
+    val painter: DrawScope.() -> Unit = remember(state, palette, surface, dim) {
+        { drawBackdrop(state, palette, surface, dim) }
     }
+    return drawBehind { painter() }
 }
 
 /**
- * 与 [SonDynamicBackdrop] 同一套绘制，但画在调用方自己的 `drawBehind` 里。
+ * 每帧被覆写的小位图与当前相位。相位是快照状态：只有绘制阶段读它，因此只触发重绘。
  *
- * 给「整页背景、但内容层需要自己控制状态栏留白」的页面用（歌词页）：把这一层挂在页面根
- * `Modifier` 上，色面就铺在 padding 之外，而内容仍然在自己的留白里。
+ * 位图（56×56 ARGB，约 12 KB）不显式 `recycle()`：它被 Compose 的绘制命令持有，在组合销毁时
+ * 回收有可能撞上仍在飞行中的那一帧（"trying to use a recycled bitmap"）。这点内存交给 GC 更安全。
  */
-@Composable
-fun Modifier.sonDynamicBackdrop(
-    playing: Boolean,
-    fade: SonBackdropFade = SonBackdropFade.None,
-    dim: Float = 0f
-): Modifier {
-    val colorScheme = MaterialTheme.colorScheme
-    val palette = rememberBackdropPalette(colorScheme, LocalSonBackdropColors.current)
-    val state = rememberBackdropState()
-    rememberBackdropFlow(playing, state)
-    return drawBehind {
-        drawBackdrop(state, palette, colorScheme.surface, fade, dim)
-    }
-}
-
-/** 每帧被覆写的小位图与当前相位。相位是快照状态：只有绘制阶段读它，因此只触发重绘。 */
 private class BackdropState(
     val pixels: IntArray,
     val bitmap: Bitmap,
@@ -476,7 +418,6 @@ private fun DrawScope.drawBackdrop(
     state: BackdropState,
     palette: IntArray,
     surface: Color,
-    fade: SonBackdropFade,
     dim: Float
 ) {
     val resolution = SonMeshGradient.RESOLUTION
@@ -489,28 +430,5 @@ private fun DrawScope.drawBackdrop(
     )
     if (dim > 0f) {
         drawRect(color = surface.copy(alpha = dim.coerceIn(0f, 1f)))
-    }
-    if (fade is SonBackdropFade.Bottom) {
-        drawRect(brush = fade.brush(surface))
-    }
-}
-
-/** 把收束区间画成竖向渐变；`None` 与「从 0 开始」都不需要重复的 stop。 */
-private fun SonBackdropFade.Bottom.brush(surface: Color): Brush {
-    val fadeStart = start.coerceIn(0f, 0.98f)
-    val fadeEnd = end.coerceIn(fadeStart + 0.01f, 1f)
-    return if (fadeStart > 0f) {
-        Brush.verticalGradient(
-            0f to Color.Transparent,
-            fadeStart to Color.Transparent,
-            fadeEnd to surface,
-            1f to surface
-        )
-    } else {
-        Brush.verticalGradient(
-            0f to Color.Transparent,
-            fadeEnd to surface,
-            1f to surface
-        )
     }
 }

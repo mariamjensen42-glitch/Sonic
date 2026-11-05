@@ -2,6 +2,7 @@ package com.cycling.core.designsystem.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ColorScheme
@@ -131,34 +132,45 @@ object SonColorField {
     private const val LightDetailTailAlpha = 0.46f
     private const val DarkDetailTailAlpha = 0.30f
 
+    // 规格是纯数据、一共只有四种组合（明暗 × 是否带 tail），在这里一次算好：
+    // 色面在每个页面每次重组都会取一次，没必要每次都重新拼 List。
+
+    private val LightSpec = SonColorFieldSpec(
+        radial = SonColorFieldLayer(stops = RadialStops, alphas = LightRadialAlphas),
+        vertical = SonColorFieldLayer(stops = VerticalStops, alphas = LightVerticalAlphas),
+        tail = null
+    )
+
+    private val DarkSpec = SonColorFieldSpec(
+        radial = SonColorFieldLayer(stops = RadialStops, alphas = DarkRadialAlphas),
+        vertical = SonColorFieldLayer(stops = VerticalStops, alphas = DarkVerticalAlphas),
+        tail = null
+    )
+
+    private val LightDetailSpec = SonColorFieldSpec(
+        radial = LightSpec.radial,
+        vertical = LightSpec.vertical,
+        tail = SonColorFieldLayer(
+            stops = listOf(0f, 1f),
+            alphas = listOf(LightDetailTailAlpha, 0f)
+        )
+    )
+
+    private val DarkDetailSpec = SonColorFieldSpec(
+        radial = DarkSpec.radial,
+        vertical = DarkSpec.vertical,
+        tail = SonColorFieldLayer(
+            stops = listOf(0f, 1f),
+            alphas = listOf(DarkDetailTailAlpha, 0f)
+        )
+    )
+
     fun spec(
         dark: Boolean,
         end: SonColorFieldEnd = SonColorFieldEnd.HeroBottom
-    ): SonColorFieldSpec {
-        val radial = SonColorFieldLayer(
-            stops = RadialStops,
-            alphas = if (dark) DarkRadialAlphas else LightRadialAlphas
-        )
-        val vertical = SonColorFieldLayer(
-            stops = VerticalStops,
-            alphas = if (dark) DarkVerticalAlphas else LightVerticalAlphas
-        )
-        val tail = if (end is SonColorFieldEnd.Detail) {
-            SonColorFieldLayer(
-                stops = listOf(0f, 1f),
-                alphas = listOf(
-                    if (dark) DarkDetailTailAlpha else LightDetailTailAlpha,
-                    0f
-                )
-            )
-        } else {
-            null
-        }
-        return SonColorFieldSpec(
-            radial = radial,
-            vertical = vertical,
-            tail = tail
-        )
+    ): SonColorFieldSpec = when (end) {
+        SonColorFieldEnd.HeroBottom -> if (dark) DarkSpec else LightSpec
+        SonColorFieldEnd.Detail -> if (dark) DarkDetailSpec else LightDetailSpec
     }
 }
 
@@ -185,19 +197,54 @@ fun SonColorFieldBackground(
         modifier = modifier
             .fillMaxWidth()
             .height(heroBottom)
-            .drawBehind {
-                drawRect(color = surface)
-                drawRadialLayer(spec.radial, tint)
-                drawRect(
-                    brush = Brush.verticalGradient(
-                        *spec.vertical.toColorStops(
-                            tint = tint,
-                            stopScale = SonColorField.HeroBottomFraction
-                        )
-                    )
-                )
-            }
+            .drawBehind { drawColorField(spec, tint, surface) }
     ) { }
+}
+
+/**
+ * 与 [SonColorFieldBackground] 同一套规格，但**高度由父容器决定、且不铺安静面**。
+ *
+ * 给"hero 高度取决于内容"的页面用（歌曲详情：标题可能一行也可能两行）。
+ * 用固定 [heroBottom] 时只能靠估算，估短了光晕就会在动作区上方提前断掉；
+ * 这里交给父级 Box 的 `matchParentSize()`，测量与绘制不必互相等待。
+ *
+ * 不画 [SonColorFieldSpec.surfaceRole] 那层实色是刻意的：hero 下面接的是页面底色，
+ * 两者只要差一个 tone，hero 下沿就会露出一条硬边。这里只叠光晕，底色交给页面自己。
+ */
+@Composable
+fun SonColorFieldFill(
+    modifier: Modifier = Modifier,
+    colorScheme: ColorScheme = MaterialTheme.colorScheme,
+    dark: Boolean = isSystemInDarkTheme()
+) {
+    val spec = remember(dark) { SonColorField.spec(dark = dark) }
+    val tint = spec.tintRole.resolve(colorScheme)
+    val surface = spec.surfaceRole.resolve(colorScheme)
+
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .drawBehind { drawColorField(spec, tint, surface, opaqueBase = false) }
+    ) { }
+}
+
+/** 色面的三层绘制：安静面 → 径向光晕 → 纵向收束。两种入口共用这一份。 */
+private fun DrawScope.drawColorField(
+    spec: SonColorFieldSpec,
+    tint: Color,
+    surface: Color,
+    opaqueBase: Boolean = true
+) {
+    if (opaqueBase) drawRect(color = surface)
+    drawRadialLayer(spec.radial, tint)
+    drawRect(
+        brush = Brush.verticalGradient(
+            *spec.vertical.toColorStops(
+                tint = tint,
+                stopScale = SonColorField.HeroBottomFraction
+            )
+        )
+    )
 }
 
 /**

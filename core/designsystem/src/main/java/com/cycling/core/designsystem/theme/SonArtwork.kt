@@ -1,13 +1,22 @@
 package com.cycling.core.designsystem.theme
 
+import android.content.ContentResolver
+import android.content.ContentUris
+import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.provider.MediaStore
+import android.util.Size
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.palette.graphics.Palette
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 /**
  * 封面取色结果：一颗种子色 + 一组动态色面用的封面颜色。
@@ -160,5 +169,136 @@ object ArtColorExtractor {
     private fun hueDistance(left: Double, right: Double): Double {
         val distance = abs(left - right) % 360.0
         return if (distance > 180.0) 360.0 - distance else distance
+    }
+}
+
+/**
+ * 封面位图读取：动态取色与桌面小组件共用同一条路径。
+ *
+ * `Song.albumArt` 是 MediaStore 的 albums 行（`content://media/external/audio/albums/<id>`），
+ * 直接 `openInputStream` 会抛 `no such column: _data`（见 `MediaStoreBitmapLoader`），
+ * 必须借一首该专辑的曲目走 `ContentResolver.loadThumbnail` —— 这也正是通知栏和小组件
+ * 唯一能拿到封面的方式。再不行才退到按图片流读，最后退到音频文件里的内嵌封面。
+ *
+ * 只读缩略图：取色需要的是「封面上有哪些颜色」，不是原图分辨率，256px 足够且省内存
+ * （原图 3000px 解码成 ARGB_8888 要 36 MB，切歌时白付这笔开销）。
+ */
+object CoverArtworkLoader {
+
+    /** 缩略图边长（像素）。取色与小组件都用它。 */
+    const val DEFAULT_SIZE_PX = 256
+
+    /**
+     * 依次尝试：albums 行 → 曲目缩略图 / 直接读 URI → 音频文件里的内嵌封面。
+     * 全部失败返回 null。
+     */
+    fun load(
+        context: Context,
+        albumArt: String?,
+        filePath: String? = null,
+        sizePx: Int = DEFAULT_SIZE_PX
+    ): Bitmap? {
+        if (!albumArt.isNullOrBlank()) {
+            loadFromUri(context, Uri.parse(albumArt), sizePx)?.let { return it }
+        }
+        return filePath?.let { loadEmbeddedArtwork(it, sizePx) }
+    }
+
+    private fun loadFromUri(context: Context, uri: Uri, sizePx: Int): Bitmap? {
+        val resolver = context.contentResolver
+        val thumbnailSource = albumArtThumbnailSource(context, uri) ?: uri
+        runCatching {
+            resolver.loadThumbnail(thumbnailSource, Size(sizePx, sizePx), null)
+        }.onFailure {
+            Timber.d(it, "CoverArtworkLoader: 缩略图失败，改按图片流读 %s", uri)
+        }.getOrNull()?.let { return it }
+
+        // 按图片流读时必须自己降采样：`decodeStream` 不设 `inSampleSize` 会把原图整幅解码成
+        // ARGB_8888 —— 一张 3000×3000 的封面就是 36 MB，而这里只需要 256px 的取色样本。
+        return runCatching { decodeSampled(resolver, uri, sizePx) }.onFailure {
+            Timber.w(it, "CoverArtworkLoader: 封面读取失败 %s", uri)
+        }.getOrNull()
+    }
+
+    /** 先解边界拿原始尺寸，再按 [sizePx] 折算出 `inSampleSize`（只能是 2 的幂）。 */
+    private fun decodeSampled(
+        resolver: ContentResolver,
+        uri: Uri,
+        sizePx: Int
+    ): Bitmap? {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        val longestSide = maxOf(bounds.outWidth, bounds.outHeight)
+        if (longestSide <= 0) return null
+        val options = BitmapFactory.Options().apply {
+            inSampleSize = sampleSizeFor(longestSide, sizePx)
+        }
+        return resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+    }
+
+    /**
+     * albums 行本身不是媒体行，只能拿一首属于它的曲目去要缩略图；
+     * 其它封面（播放列表、歌手图等）原样请求即可。
+     */
+    private fun albumArtThumbnailSource(context: Context, uri: Uri): Uri? {
+        if (uri.scheme != "content") return null
+        if (!uri.toString().startsWith("${MediaStore.Audio.Albums.EXTERNAL_CONTENT_URI}/")) return null
+        val albumId = runCatching { ContentUris.parseId(uri) }.getOrNull() ?: return null
+
+        return runCatching {
+            context.contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Audio.Media._ID),
+                "${MediaStore.Audio.Media.ALBUM_ID} = ?",
+                arrayOf(albumId.toString()),
+                null
+            )?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    ContentUris.withAppendedId(
+                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                        cursor.getLong(0)
+                    )
+                } else {
+                    null
+                }
+            }
+        }.onFailure {
+            Timber.w(it, "CoverArtworkLoader: 查专辑曲目失败 %s", uri)
+        }.getOrNull()
+    }
+
+    /** MediaStore 读不到封面时（文件在库外、封面只在标签里）读内嵌图，按目标尺寸降采样。 */
+    private fun loadEmbeddedArtwork(filePath: String, sizePx: Int): Bitmap? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            retriever.setDataSource(filePath)
+            val data = retriever.embeddedPicture ?: return null
+            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
+            val longestSide = maxOf(bounds.outWidth, bounds.outHeight)
+            BitmapFactory.decodeByteArray(
+                data,
+                0,
+                data.size,
+                BitmapFactory.Options().apply { inSampleSize = sampleSizeFor(longestSide, sizePx) }
+            )
+        } catch (e: Exception) {
+            Timber.w(e, "CoverArtworkLoader: 读取内嵌封面失败 %s", filePath)
+            null
+        } finally {
+            runCatching { retriever.release() }
+        }
+    }
+
+    /**
+     * 让解码结果落在 [targetSizePx] 的两倍以内。
+     *
+     * `inSampleSize` 只能是 2 的幂，所以取「再折半一次仍然不小于目标两倍」的最大档：
+     * 留一倍余量是为了取色时还有足够像素做 Palette 统计，同时避免比目标大四倍的浪费。
+     */
+    private fun sampleSizeFor(longestSide: Int, targetSizePx: Int): Int {
+        var sample = 1
+        while (longestSide / (sample * 2) >= targetSizePx * 2) sample *= 2
+        return sample
     }
 }

@@ -15,7 +15,7 @@ with the code, in which case the code wins.** Known drift:
 
 | `AGENTS.md` says | Reality |
 | --- | --- |
-| `core/ui/theme/` = theme objects | `Theme.kt` → `SonicTheme` (one entry point), backed by `Color.kt` + `Hct.kt` + `TonalPalette.kt` (HCT tonal mapping), `Typography.kt`, `Shape.kt`, `MotionTiming.kt`, `Spacing.kt`, `ArtColorExtractor.kt` (Palette profiles → seed + backdrop colours), `CoverArtworkLoader.kt` (cover bitmap: MediaStore thumbnail → image stream → embedded art), `SonColorField.kt` (static hero glow) and `SonDynamicBackdrop.kt` (flowing backdrop behind the Player and Lyrics screens, ADR-0005). There is no `SpotifyTheme`/`SpotifyColors`/`DesignTokens.kt` any more — the UI is Material 3 Expressive only. `core/ui/components/` holds **only** `MediaCards.kt` (`M3Artwork`, `M3MediaCard`, `M3ArtistCard`) plus `navigation/M3BottomNavigationBar`; the former `M3Button`/`M3Card`/`M3ListItem`/`M3Indicator`/`M3TextField`/`M3Chip`/`M3Navigation`/`M3Interaction` wrapper files were deleted — screens call `androidx.compose.material3` directly |
+| `core/ui/theme/` = theme objects | `core/designsystem/theme/`: `SonTheme.kt` → `SonicTheme` (one entry point, plus extended colours and the `Local*` providers), `SonTokens.kt` (shapes / typography / symbol font / spacing / motion timing), `SonTonal.kt` (`Hct` + `SonTonalScheme`, HCT tonal mapping), `SonWallpaper.kt` (wallpaper source + tint), `SonBackdrop.kt` (mesh gradient + `Modifier.sonDynamicBackdrop`, ADR-0005), `SonArtwork.kt` (palette extraction + cover bitmap loader), `SonColorField.kt` (static hero glow) and `SonShapeMorph.kt`. There is no `SpotifyTheme`/`SpotifyColors`/`DesignTokens.kt` any more — the UI is Material 3 Expressive only. `core/designsystem/components/` holds `SonMedia.kt` (`M3Artwork`, `M3MediaCard`, `M3ArtistCard`, `HiResBadgeOverlay`) and `SonIcons.kt` (`M3SymbolIcon`, `SonGlyph`, `FlamingoIcon`); the former `M3Button`/`M3Card`/`M3ListItem`/`M3Indicator`/`M3TextField`/`M3Chip`/`M3Navigation`/`M3Interaction` wrapper files were deleted — screens call `androidx.compose.material3` directly |
 | iOS-style components (`IOSListItem`, `IOSButton`, `IOSInsetGrouped`) | Removed. Reusable components are `M3*` under `com.cycling.core.ui.components` |
 | `MainViewModel` manages the theme | It only calls `playerManager.connect()` to bootstrap playback |
 | DeepSeek key injected from `local.properties` via `BuildConfig` | No `buildConfigField` exists anywhere. The key is entered by the user and stored in DataStore |
@@ -239,20 +239,27 @@ recording, since the keyword search returns whatever matches the words. Their wo
 (KRC / QRC) are encrypted containers and are not implemented — a second-best document does not earn
 its own parser, and line-level rows are re-checked the next day anyway.
 
-AMLL is the community-curated TTML DB behind the Apple-Music-like lyric players: `/v1/lyrics/search`
-never carries the lyric body, so the provider finds a document by **title only** and then verifies
-the artist locally before downloading it by id. The title-only search is deliberate: the API's own
-`artistName` parameter is unreliable — `musicName=Lemon&artistName=米津玄師` answers empty while
-`artistName=米津` finds the document whose `artistNames` is exactly that name, so a server-side AND
-silently drops lyrics the library has. `selectAmllCandidates` therefore splits both sides on
-collaboration separators (`feat.`, `&`, `、` …), strips punctuation and matches names, and drops any
-submission that does not name the local artist — a common title is shared by many recordings, and
-another artist's lyrics are worse than none. The document is plain Apple Music-style TTML, so
+AMLL is the community-curated TTML DB behind the Apple-Music-like lyric players. An online track is
+answered by **platform id** — every document registers the NetEase / QQ ids of the same master, and
+`/v1/lyrics/get?ncmMusicId=` / `?qqMusicId=` returns the document in one request with no ambiguity,
+so a wrong local title tag does not matter. Everything else goes through `/v1/lyrics/search`, which
+never carries the lyric body: the provider finds candidates by **title only** and verifies them
+locally before downloading by id. The title-only search is deliberate: the API's own `artistName`
+parameter is unreliable — `musicName=Lemon&artistName=米津玄師` answers empty while `artistName=米津`
+finds the document whose `artistNames` is exactly that name, so a server-side AND silently drops
+lyrics the library has. `selectAmllCandidates` therefore splits both sides on collaboration
+separators (`feat.`, `&`, `、` …), strips punctuation and matches names, and drops any submission
+that does not name the local artist — a common title is shared by many recordings, and another
+artist's lyrics are worse than none. A matching platform id overrides that check: the id names the
+master, and the local tag is the unreliable side. The document is plain Apple Music-style TTML, so
 `TTMLParser` reads it as-is — word by word, with `x-translation` and `x-bg` when the contributors
-supplied them. Two consequences: no new parser was needed, and no duration matching is possible,
-because AMLL's `duration` is the last lyric timestamp rather than the track length — comparing it to
-MediaStore's duration would reject correctly-timed documents for any song with an instrumental
-outro. `rankAmllCandidates` therefore only *orders* submissions by album (same release first) and
+supplied them. Two consequences: no new parser was needed, and no duration matching is possible
+*before* downloading, because AMLL's `duration` is the last lyric timestamp rather than the track
+length — comparing it to MediaStore's duration would reject correctly-timed documents for any song
+with an instrumental outro. It is used afterwards, in both directions and only as hard evidence:
+`amllExceedsTrack` (lyrics longer than the file = another take) and `amllEndsTooEarly` (lyrics
+covering under 60% of the file = TV size / radio edit). `rankAmllCandidates` only *orders*
+submissions — platform id, title exactness, album (same release first), then submission date — and
 never filters on album; unconditional album filtering would drop a single whose album tag differs
 from the album it also appears on. Playback downloads only the top submission; the version picker
 lists up to `MAX_LYRIC_CHOICES`, labelled with the contributors' GitHub usernames, which is what
