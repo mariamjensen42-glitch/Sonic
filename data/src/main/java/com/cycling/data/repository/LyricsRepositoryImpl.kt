@@ -50,8 +50,10 @@ import kotlin.coroutines.cancellation.CancellationException
  * - 3 → 4：加入音源脚本（LX）的歌词来源。
  * - 4 → 5：AMLL 的检索与匹配增强（曲名变体、多份候选、缺歌手标签时的旁证匹配、平台 id 排序）
  *   —— 以前记成“AMLL 没有”的歌，现在很可能是有的，旧缓存必须重查一次。
+ * - 5 → 6：AMLL 按平台 id 直取（在线曲目一次请求命中，不再靠曲名猜）、平台 id 命中不再被歌手
+ *   标签否决、检索翻页、曲名变体再补一条、文档时长双向核验 —— 同样是把一批“以前没有”变成“有”。
  */
-internal const val LYRICS_CACHE_GENERATION = 5
+internal const val LYRICS_CACHE_GENERATION = 6
 
 /**
  * Resolves lyrics for a track, cheapest and most authoritative source first.

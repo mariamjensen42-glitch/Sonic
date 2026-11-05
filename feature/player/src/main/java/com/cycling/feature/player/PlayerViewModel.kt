@@ -9,7 +9,6 @@ import com.cycling.core.model.PlayerEvent
 import com.cycling.core.model.RepeatMode
 import com.cycling.core.model.Song
 import com.cycling.core.domain.repository.PlayerRepository
-import com.cycling.core.domain.repository.LyricsAlignmentRepository
 import com.cycling.core.domain.repository.SettingsRepository
 import com.cycling.core.domain.repository.SongRepository
 import com.cycling.core.domain.usecase.GetLyricsUseCase
@@ -38,8 +37,7 @@ class PlayerViewModel @Inject constructor(
     private val songRepository: SongRepository,
     private val settingsRepository: SettingsRepository,
     private val getLyricsUseCase: GetLyricsUseCase,
-    private val audioReactiveRepository: AudioReactiveRepository,
-    private val lyricsAlignmentRepository: LyricsAlignmentRepository
+    private val audioReactiveRepository: AudioReactiveRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(PlayerUiState())
@@ -79,9 +77,6 @@ class PlayerViewModel @Inject constructor(
     /** 正在跑的那一轮候选查询；面板关掉或换歌时要停掉，别让六个站点的请求继续跑完。 */
     private var candidatesJob: Job? = null
 
-    /** 正在跑的那一次逐字对齐；换歌时取消。 */
-    private var alignmentJob: Job? = null
-
     /**
      * 当前是第几轮查询。
      *
@@ -94,27 +89,6 @@ class PlayerViewModel @Inject constructor(
         observePlayerState()
         observePlaybackSettings()
         observePlaybackEvents()
-        observeAlignmentModels()
-    }
-
-    /**
-     * 有没有可用的本机对齐模型，决定歌词面板里摆不摆那一项。
-     *
-     * 只查文件系统、不加载模型：装没装跟「能不能跑」是两件事，前者一次目录列举就够。
-     */
-    private fun observeAlignmentModels() {
-        viewModelScope.launch {
-            val installed = runCatching { lyricsAlignmentRepository.installedLanguages() }
-                .getOrDefault(emptySet())
-            val directory = runCatching { lyricsAlignmentRepository.modelDirectory() }
-                .getOrDefault("")
-            _uiState.update {
-                it.copy(
-                    lyricsAlignmentAvailable = installed.isNotEmpty(),
-                    lyricsAlignmentModelDir = directory
-                )
-            }
-        }
     }
 
     /**
@@ -236,12 +210,6 @@ class PlayerViewModel @Inject constructor(
                         lyricsGlowEnabled = prev.lyricsGlowEnabled,
                         lyricsBlurEnabled = prev.lyricsBlurEnabled,
                         lyricsTranslationEnabled = prev.lyricsTranslationEnabled,
-                        // 逐字对齐的三个字段同样不属于 PlayerState：不显式带过来，
-                        // 进度条会在每次位置更新时被抹回初始值。
-                        lyricsAlignmentAvailable = prev.lyricsAlignmentAvailable,
-                        lyricsAlignmentModelDir = prev.lyricsAlignmentModelDir,
-                        isAligningLyrics = prev.isAligningLyrics,
-                        lyricsAlignmentProgress = prev.lyricsAlignmentProgress,
                         lyrics = if (songChanged) null else prev.lyrics,
                         isLoadingLyrics = if (songChanged) false else prev.isLoadingLyrics,
                         hasLyrics = if (songChanged) false else prev.hasLyrics,
@@ -270,9 +238,6 @@ class PlayerViewModel @Inject constructor(
                     candidatesJob?.cancel()
                     candidatesByProvider.clear()
                     lyricsCandidates = emptyList()
-                    // 换歌时必须停掉上一首的对齐：它解码的是旧文件，跑完会把时间轴贴到新歌上。
-                    alignmentJob?.cancel()
-                    _uiState.update { it.copy(isAligningLyrics = false, lyricsAlignmentProgress = 0f) }
                 }
             }
         }
@@ -285,11 +250,7 @@ class PlayerViewModel @Inject constructor(
             // The whole song, not its path: a cache miss sends title/artist/duration to the online
             // providers, and only the path would not identify the track to a remote service.
             val result = if (refresh) getLyricsUseCase.refresh(song) else getLyricsUseCase(song)
-            val rawLyrics = result.syncedLyrics
-            // 之前对齐过就直接用缓存：那只是一次文件读，不该让用户在每次起播后重新等一分钟。
-            val syncedLyrics = rawLyrics?.let { lyrics ->
-                runCatching { lyricsAlignmentRepository.cached(song, lyrics) }.getOrNull() ?: lyrics
-            }
+            val syncedLyrics = result.syncedLyrics
             val hasLyrics = syncedLyrics != null && syncedLyrics.lines.isNotEmpty()
 
             _uiState.update {
@@ -319,46 +280,6 @@ class PlayerViewModel @Inject constructor(
 
     private fun refreshLyrics() {
         _uiState.value.currentSong?.let { loadLyrics(it, refresh = true) }
-    }
-
-    /**
-     * 用本机模型把当前歌词对齐成逐字。
-     *
-     * 一次要解码整首音频再逐行推理（真机约一分钟），所以整个过程都在 IO 上跑，界面只吃进度；
-     * 结果写进缓存，下次起播读缓存即可。
-     */
-    private fun alignLyrics() {
-        val song = _uiState.value.currentSong ?: return
-        val lyrics = _uiState.value.lyrics ?: return
-        if (_uiState.value.isAligningLyrics) return
-        if (!_uiState.value.lyricsAlignmentAvailable) {
-            viewModelScope.launch {
-                _uiEffect.emit(PlayerEffect.ShowToast(R.string.player_lyrics_align_no_model))
-            }
-            return
-        }
-        if (song.isOnline) {
-            viewModelScope.launch { _uiEffect.emit(PlayerEffect.ShowToast(R.string.player_lyrics_align_local_only)) }
-            return
-        }
-
-        alignmentJob?.cancel()
-        alignmentJob = viewModelScope.launch {
-            _uiState.update { it.copy(isAligningLyrics = true, lyricsAlignmentProgress = 0f) }
-            try {
-                val aligned = lyricsAlignmentRepository.align(song, lyrics) { progress ->
-                    _uiState.update { it.copy(lyricsAlignmentProgress = progress) }
-                }
-                if (aligned == null) {
-                    _uiEffect.emit(PlayerEffect.ShowToast(R.string.player_lyrics_align_failed))
-                } else {
-                    _uiState.update { it.copy(lyrics = aligned) }
-                    _uiEffect.emit(PlayerEffect.ShowToast(R.string.player_lyrics_align_done))
-                }
-            } finally {
-                _uiState.update { it.copy(isAligningLyrics = false, lyricsAlignmentProgress = 0f) }
-            }
-        }
     }
 
     /**
@@ -596,10 +517,6 @@ class PlayerViewModel @Inject constructor(
             is PlayerIntent.RefreshLyrics -> {
                 Timber.d("handleIntent: RefreshLyrics")
                 refreshLyrics()
-            }
-            is PlayerIntent.AlignLyrics -> {
-                Timber.d("handleIntent: AlignLyrics")
-                alignLyrics()
             }
             is PlayerIntent.OpenLyricsCandidates -> {
                 Timber.d("handleIntent: OpenLyricsCandidates")

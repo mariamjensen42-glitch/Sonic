@@ -164,15 +164,30 @@ class LyricsDtoTest {
             }
         """.trimIndent()
 
-        val items = json.decodeFromString<AmllSearchResponseDto>(payload).data?.items.orEmpty()
+        val data = json.decodeFromString<AmllSearchResponseDto>(payload).data
+        val items = data?.items.orEmpty()
 
         assertEquals(1, items.size)
         assertEquals(7192686136682066L, items[0].id)
         assertEquals(listOf("周杰伦"), items[0].artistNames)
         assertEquals(listOf("叶惠美"), items[0].albumNames)
         assertEquals(listOf("Sikz1218"), items[0].authorUsernames)
+        // 同一录音多份提交时用它定序，读不出来就退化成服务端顺序。
+        assertEquals(1730652389036L, items[0].createdAt)
+        // 翻页只看这一个字段：读成 false 就永远只取第一页。
+        assertEquals(false, data?.pagination?.hasMore)
         // The search endpoint never sends the lyric body; only the get endpoint does.
         assertNull(items[0].lyrics)
+    }
+
+    @Test
+    fun `an AMLL search response reports that another page exists`() {
+        val payload = """
+            {"status": 200, "data": {"items": [{"id": 1, "musicNames": ["晴天"]}],
+             "pagination": {"page": 1, "pageSize": 40, "total": 80, "totalPages": 2, "hasMore": true}}}
+        """.trimIndent()
+
+        assertEquals(true, json.decodeFromString<AmllSearchResponseDto>(payload).data?.pagination?.hasMore)
     }
 
     @Test

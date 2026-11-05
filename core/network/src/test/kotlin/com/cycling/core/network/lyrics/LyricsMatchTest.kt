@@ -188,14 +188,16 @@ class LyricsMatchTest {
         artists: List<String> = listOf("Artist"),
         title: String = "Song",
         ncmMusicIds: List<String> = emptyList(),
-        qqMusicIds: List<String> = emptyList()
+        qqMusicIds: List<String> = emptyList(),
+        createdAt: Long = 0
     ) = AmllSongItemDto(
         id = id,
         musicNames = listOf(title),
         artistNames = artists,
         albumNames = listOf(album),
         ncmMusicIds = ncmMusicIds,
-        qqMusicIds = qqMusicIds
+        qqMusicIds = qqMusicIds,
+        createdAt = createdAt
     )
 
     @Test
@@ -326,6 +328,41 @@ class LyricsMatchTest {
         assertEquals(listOf(exact, live), rankAmllCandidates(listOf(live, exact), query))
     }
 
+    // ── 平台 id：命中即决定，不再看名字 ──────────────────────────────
+
+    @Test
+    fun `AMLL takes the document its platform id names even when the artist tag disagrees`() {
+        // 在线曲目的本地标签可能是 "Kenshi Yonezu"，词库里是 "米津玄師" —— 按名字复核会把
+        // 明明 id 对得上的歌词丢掉。id 相同即同一条母带，词库的审核就是以此为前提的。
+        val online = query.copy(
+            artist = "Kenshi Yonezu",
+            onlineSourceKey = "wy",
+            onlineSongId = "536622304"
+        )
+        val sameMaster = amllSong(1, "Lemon", artists = listOf("米津玄師"), ncmMusicIds = listOf("536622304"))
+        val cover = amllSong(2, "Lemon", artists = listOf("Someone Else"))
+
+        assertEquals(listOf(sameMaster), selectAmllCandidates(listOf(cover, sameMaster), online))
+    }
+
+    @Test
+    fun `AMLL takes the document its platform id names even when the local title tag is wrong`() {
+        // 本地标签写坏了（"Track 03"）时，曲名核对一定失败；id 对得上就不该跟着一起失败。
+        val online = query.copy(title = "Track 03", onlineSourceKey = "wy", onlineSongId = "536622304")
+        val sameMaster = amllSong(1, "Lemon", artists = listOf("米津玄師"), ncmMusicIds = listOf("536622304"))
+
+        assertEquals(listOf(sameMaster), selectAmllCandidates(listOf(sameMaster), online))
+    }
+
+    @Test
+    fun `a newer submission wins when every other signal ties`() {
+        // 同一录音的两份提交、专辑与曲名都一样：新的一份更可能按现行审核标准做（逐词、新分词）。
+        val older = amllSong(1, "Album", createdAt = 1_700_000_000_000)
+        val newer = amllSong(2, "Album", createdAt = 1_760_000_000_000)
+
+        assertEquals(listOf(newer, older), rankAmllCandidates(listOf(older, newer), query))
+    }
+
     // ── 搜索词的变体 ────────────────────────────────────────────────
 
     @Test
@@ -340,5 +377,55 @@ class LyricsMatchTest {
     @Test
     fun `AMLL searches once when the title has nothing to strip`() {
         assertEquals(listOf("Song"), amllSearchTerms(query))
+    }
+
+    @Test
+    fun `AMLL also searches the first half of a two-name title`() {
+        // 词库里它们是两条 musicNames，整串拿去做子串匹配一条都不命中。
+        val dual = query.copy(title = "Lemon / レモン")
+
+        assertEquals(listOf("Lemon / レモン", "Lemon"), amllSearchTerms(dual))
+    }
+
+    @Test
+    fun `AMLL searches a fully bracketed title without its brackets`() {
+        // `《晴天》` 去噪后只能退回原文（括号里没有版本说明可丢），而词库登记的是 `晴天`。
+        val bracketed = query.copy(title = "《晴天》")
+
+        assertEquals(listOf("《晴天》", "晴天"), amllSearchTerms(bracketed))
+    }
+
+    @Test
+    fun `a slash inside a title is not a second name`() {
+        // `24/7`、`AC/DC` 里的斜杠两侧没有空白，不能当成两名分隔去截断。
+        assertEquals(listOf("24/7"), amllSearchTerms(query.copy(title = "24/7")))
+    }
+
+    // ── 平台 id 直取用的查询参数 ─────────────────────────────────────
+
+    @Test
+    fun `an online NetEase track is looked up by its ncm id`() {
+        val online = query.copy(onlineSourceKey = "wy", onlineSongId = " 536622304 ")
+
+        assertEquals("ncmMusicId" to "536622304", amllPlatformLookup(online))
+    }
+
+    @Test
+    fun `an online QQ track is looked up by its songmid`() {
+        val online = query.copy(onlineSourceKey = "tx", onlineSongId = "000akynZ2Rbro5")
+
+        assertEquals("qqMusicId" to "000akynZ2Rbro5", amllPlatformLookup(online))
+    }
+
+    @Test
+    fun `local tracks and platforms the library does not index have no id lookup`() {
+        assertNull(amllPlatformLookup(query))
+        assertNull(amllPlatformLookup(query.copy(onlineSourceKey = "kg", onlineSongId = "722828582")))
+    }
+
+    @Test
+    fun `an id that is not plain alphanumeric never reaches the URL`() {
+        assertNull(amllPlatformLookup(query.copy(onlineSourceKey = "wy", onlineSongId = "../../etc")))
+        assertNull(amllPlatformLookup(query.copy(onlineSourceKey = "wy", onlineSongId = " ")))
     }
 }

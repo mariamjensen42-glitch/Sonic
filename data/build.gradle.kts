@@ -18,7 +18,6 @@ dependencies {
     api(project(":core:network"))
     api(project(":core:online"))
     api(project(":core:player"))
-    api(project(":core:lyrics"))
 
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.okhttp)

@@ -73,10 +73,6 @@
     <string name="player_removed_from_favorites">已从喜欢移除</string>
     <string name="player_lyrics_refreshed">歌词已更新</string>
     <string name="player_lyrics_refreshed_word_by_word">已更新为逐字歌词</string>
-    <string name="player_lyrics_align_done">已生成本机逐字时间轴</string>
-    <string name="player_lyrics_align_failed">这些歌词没能对齐，仍按行高亮</string>
-    <string name="player_lyrics_align_local_only">只有本地文件能跑本机对齐</string>
-    <string name="player_lyrics_align_no_model">还没装对齐模型</string>
 
     <!-- Playlist Detail -->
     <string name="playlist_detail_unknown">未知播放列表</string>
@@ -848,9 +844,6 @@
     <!-- 歌词界面 -->
     <string name="lyrics_settings_title">歌词界面</string>
     <string name="lyrics_settings_desc">歌词界面设置</string>
-    <string name="lyrics_align_desc">生成逐字歌词（本机模型）</string>
-    <string name="lyrics_align_running">正在对齐 %1$d%%</string>
-    <string name="lyrics_align_unavailable">逐字对齐：未安装模型</string>
     <string name="lyrics_settings_text_size">歌词字号</string>
     <string name="lyrics_settings_text_size_value">%1$d sp</string>
     <string name="lyrics_settings_text_size_subtitle">只影响歌词页，不改动其他界面</string>

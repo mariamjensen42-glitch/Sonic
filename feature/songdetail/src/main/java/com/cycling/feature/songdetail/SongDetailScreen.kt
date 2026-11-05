@@ -10,30 +10,39 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +50,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -51,19 +64,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.cycling.core.designsystem.apple.appleBottomBarClearance
 import com.cycling.core.designsystem.apple.AppleActionButton
 import com.cycling.core.designsystem.apple.AppleAlert
-import com.cycling.core.designsystem.apple.AppleCompactBar
 import com.cycling.core.designsystem.apple.AppleDims
 import com.cycling.core.designsystem.apple.AppleGlassCircleButton
-import com.cycling.core.designsystem.apple.AppleSeparator
+import com.cycling.core.designsystem.apple.AppleGroupedSection
+import com.cycling.core.designsystem.apple.AppleSettingsSeparator
 import com.cycling.core.designsystem.apple.AppleTextAction
 import com.cycling.core.designsystem.apple.AppleTextField
 import com.cycling.core.designsystem.apple.AppleTheme
 import com.cycling.core.designsystem.apple.AppleType
+import com.cycling.core.designsystem.apple.applePress
 import com.cycling.core.designsystem.components.M3SymbolIcon
 import com.cycling.core.designsystem.components.SymbolIconName
 import com.cycling.core.designsystem.components.M3Artwork
+import com.cycling.core.designsystem.theme.SonColorFieldFill
 import com.cycling.core.designsystem.theme.SonSizes
-import com.cycling.core.designsystem.theme.SonColorFieldBackground
 import com.cycling.core.designsystem.theme.SonLayout
 import com.cycling.core.designsystem.theme.SonSpacing
 import com.cycling.core.model.AudioMetadata
@@ -78,10 +92,37 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-/** 沉浸式头部的封面尺寸：无对应 token，这里集中一处命名，避免散落魔法值。 */
+/*
+ * 歌曲详情页的版式与专辑 / 歌手 / 歌单详情同源：
+ *
+ * - 沉浸式头部：色面 + 居中封面 + 标题 + 动作行，全部随内容滚动，顶栏是**透明浮层**。
+ *   旧版用实色 AppleCompactBar，会在色面顶端切出一条硬边，看起来不像同一套页面。
+ * - 折叠顶栏：滚过 hero 后标题（带封面缩略图）淡入，同时一层页面底色淡入托住白字。
+ * - hero 几何取自歌单详情的英雄区（`MeloXPlaylistHero`）：封面 min(屏宽 × 0.68, 300dp)、
+ *   圆角 12dp、投影 18dp；动作区是「圆钮 + 胶囊 + 圆钮」，不再是一排等高的矮按钮。
+ * - 属性区改用分组卡片（`AppleGroupedSection`）+ 缩进分隔线，与设置类二级页一致。
+ */
+
+/** hero 封面宽度占比与上限，与歌单详情英雄区同一组几何。 */
+private const val HeroArtworkRatio = 0.68f
+private val HeroArtworkMaxSize = 300.dp
+private val HeroArtworkCorner = 12.dp
+private val HeroArtworkShadow = 18.dp
+
+/** hero 动作区的两种尺寸：圆钮 54dp、播放胶囊 140×50（圆角取高度的一半）。 */
+private val HeroActionSize = 54.dp
+private val HeroPlayPillWidth = 140.dp
+private val HeroPlayPillHeight = 50.dp
 
 /** 歌词折叠时显示的行数：大约一屏，再多就会把下面的信息区推得太远。 */
 private const val CollapsedLyricsLines = 12
+
+/** 顶栏标题开始 / 完成显现的折叠进度。 */
+private const val TopBarTitleFadeStart = 0.42f
+private const val TopBarTitleFadeEnd = 0.72f
+
+/** 顶栏底色加速比：必须早于标题显形，否则白字会落在半透明底上。 */
+private const val TopBarBandRamp = 1.6f
 
 @Composable
 fun SongDetailScreen(
@@ -128,15 +169,31 @@ fun SongDetailScreen(
         )
     }
 
+    val scrollState = rememberScrollState()
+    // 折叠进度按 hero 的**实测高度**归一：标题可能一行也可能两行，写死高度会让顶栏提前抢跑。
+    // 它只在顶栏与那层底色的绘制阶段被读取 —— 在页面级组合里读会让整页每帧重组。
+    var heroHeightPx by remember { mutableIntStateOf(0) }
+    val collapse = remember {
+        derivedStateOf {
+            (scrollState.value.toFloat() / heroHeightPx.coerceAtLeast(1)).coerceIn(0f, 1f)
+        }
+    }
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
     Scaffold(
         containerColor = AppleTheme.colors.pageBackground,
+        // 内容自行处理状态栏：色面必须一路铺到屏幕顶端，沿用默认 inset 会在封面上面留一条空白带。
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
         topBar = {
-            AppleCompactBar(
+            SongDetailTopBar(
                 title = if (uiState.isEditMode) {
                     stringResource(R.string.song_detail_title_edit)
                 } else {
-                    stringResource(R.string.song_detail_title_view)
+                    uiState.song?.title ?: stringResource(R.string.song_detail_title_view)
                 },
+                artwork = uiState.song?.albumArt,
+                isEditMode = uiState.isEditMode,
+                collapse = collapse,
                 onNavigateBack = {
                     if (uiState.isEditMode) {
                         viewModel.handleIntent(SongDetailIntent.ExitEditMode)
@@ -148,7 +205,12 @@ fun SongDetailScreen(
                 actions = {
                     if (uiState.isEditMode) {
                         if (uiState.isSaving) {
-                            LoadingIndicator(modifier = Modifier.size(SonSizes.iconMedium))
+                            Box(
+                                modifier = Modifier.padding(end = SonSpacing.medium),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                LoadingIndicator(modifier = Modifier.size(SonSizes.iconMedium))
+                            }
                         } else {
                             AppleGlassCircleButton(
                                 elevated = true,
@@ -171,37 +233,56 @@ fun SongDetailScreen(
                 }
             )
         }
-    ) { paddingValues ->
-        if (uiState.isLoading) {
-            // 歌曲详情来自 Room，几乎瞬间就到：延迟现身，避免每进一次都闪一帧转圈。
-            SonLoadingState(modifier = Modifier.padding(paddingValues))
-        } else {
-            uiState.song?.let { song ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(paddingValues)
-                        .verticalScroll(rememberScrollState())
-                ) {
-                    if (uiState.isEditMode) {
-                        EditModeContent(
-                            song = song,
-                            uiState = uiState,
-                            onIntent = viewModel::handleIntent
-                        )
-                    } else {
-                        ViewModeContent(
-                            song = song,
-                            uiState = uiState,
-                            onPlay = { viewModel.handleIntent(SongDetailIntent.PlaySong) },
-                            onFavorite = { viewModel.handleIntent(SongDetailIntent.ToggleFavorite) },
-                            onAddToPlaylist = { viewModel.handleIntent(SongDetailIntent.AddToPlaylist) },
-                            onEditLyrics = { viewModel.handleIntent(SongDetailIntent.EnterEditMode) },
-                            onShowLyricsInfo = { viewModel.handleIntent(SongDetailIntent.OpenLyricsInfo) }
-                        )
+    ) { _ ->
+        val song = uiState.song
+        Box(modifier = Modifier.fillMaxSize()) {
+            when {
+                // 歌曲详情来自 Room，几乎瞬间就到：延迟现身，避免每进一次都闪一帧转圈。
+                uiState.isLoading -> SonLoadingState()
+
+                song != null -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(scrollState)
+                    ) {
+                        if (uiState.isEditMode) {
+                            EditModeContent(
+                                song = song,
+                                uiState = uiState,
+                                onIntent = viewModel::handleIntent
+                            )
+                        } else {
+                            ViewModeContent(
+                                song = song,
+                                uiState = uiState,
+                                onPlay = { viewModel.handleIntent(SongDetailIntent.PlaySong) },
+                                onFavorite = { viewModel.handleIntent(SongDetailIntent.ToggleFavorite) },
+                                onAddToPlaylist = { viewModel.handleIntent(SongDetailIntent.AddToPlaylist) },
+                                onEditLyrics = { viewModel.handleIntent(SongDetailIntent.EnterEditMode) },
+                                onShowLyricsInfo = { viewModel.handleIntent(SongDetailIntent.OpenLyricsInfo) },
+                                onHeroHeightChanged = { heroHeightPx = it }
+                            )
+                        }
                     }
                 }
             }
+
+            // 顶栏底色：滚到 hero 之外时由这层页面底色接管，标题才不会落在色面上。
+            // alpha 在绘制阶段读折叠进度，滚动时不触发重组。
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(statusBarTop + SonSizes.shortNavigationBarHeight)
+                    .graphicsLayer {
+                        alpha = if (uiState.isEditMode) {
+                            1f
+                        } else {
+                            (collapse.value * TopBarBandRamp).coerceIn(0f, 1f)
+                        }
+                    }
+                    .background(AppleTheme.colors.pageBackground)
+            )
         }
     }
 
@@ -264,6 +345,77 @@ fun SongDetailScreen(
     }
 }
 
+/**
+ * 透明浮层顶栏：返回 / 动作用实底玻璃圆钮（压在色面上也看得见），
+ * 标题（带封面缩略图）随折叠淡入。与合集详情页的浮层顶栏是同一套行为。
+ *
+ * [collapse] 传 [androidx.compose.runtime.State] 而不是 Float：折叠进度每帧都在变，
+ * 只有顶栏这一小块需要重组，页面其余部分不受影响。
+ */
+@Composable
+private fun SongDetailTopBar(
+    title: String,
+    artwork: String?,
+    isEditMode: Boolean,
+    collapse: State<Float>,
+    onNavigateBack: () -> Unit,
+    backContentDescription: String,
+    actions: @Composable () -> Unit
+) {
+    // 编辑态没有 hero：顶栏是常驻实底，标题一直显示。
+    val titleAlpha = if (isEditMode) {
+        1f
+    } else {
+        ((collapse.value - TopBarTitleFadeStart) / (TopBarTitleFadeEnd - TopBarTitleFadeStart))
+            .coerceIn(0f, 1f)
+    }
+
+    CenterAlignedTopAppBar(
+        title = {
+            if (titleAlpha > 0f) {
+                Row(
+                    modifier = Modifier.graphicsLayer { alpha = titleAlpha },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (!isEditMode) {
+                        M3Artwork(
+                            artwork = artwork,
+                            shape = RoundedCornerShape(AppleDims.cornerS),
+                            placeholderIcon = SymbolIconName.MusicNote,
+                            modifier = Modifier.size(SonSizes.appBarArtwork)
+                        )
+                        Spacer(modifier = Modifier.width(SonSpacing.small))
+                    }
+                    Text(
+                        text = title,
+                        style = AppleType.subheadEmphasized,
+                        color = AppleTheme.colors.label,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+        },
+        navigationIcon = {
+            AppleGlassCircleButton(
+                elevated = true,
+                icon = SymbolIconName.ArrowBack,
+                contentDescription = backContentDescription,
+                onClick = onNavigateBack,
+                tint = AppleTheme.colors.label
+            )
+        },
+        actions = { actions() },
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Color.Transparent,
+            scrolledContainerColor = Color.Transparent,
+            navigationIconContentColor = AppleTheme.colors.label,
+            titleContentColor = AppleTheme.colors.label,
+            actionIconContentColor = AppleTheme.colors.label
+        )
+    )
+}
+
 @Composable
 private fun ViewModeContent(
     song: Song,
@@ -272,25 +424,17 @@ private fun ViewModeContent(
     onFavorite: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onEditLyrics: () -> Unit,
-    onShowLyricsInfo: () -> Unit
+    onShowLyricsInfo: () -> Unit,
+    onHeroHeightChanged: (Int) -> Unit
 ) {
-    // 头部色面：封面背后一层 primaryContainer 光晕，到封面下沿收干净；
-    // 标题以下（歌词、文件属性）全部落在 surface 上，信息密度不受影响。
-    Box(modifier = Modifier.fillMaxWidth()) {
-        SonColorFieldBackground(
-            heroBottom = SonSizes.headerArtwork + SonSpacing.extraLarge + SonSpacing.medium,
-            modifier = Modifier.align(Alignment.TopCenter)
-        )
-        SongHeader(
-            song = song,
-            isFavorite = uiState.isFavorite,
-            onPlay = onPlay,
-            onFavorite = onFavorite,
-            onAddToPlaylist = onAddToPlaylist
-        )
-    }
-
-    Spacer(modifier = Modifier.height(SonSpacing.large))
+    SongHero(
+        song = song,
+        isFavorite = uiState.isFavorite,
+        onPlay = onPlay,
+        onFavorite = onFavorite,
+        onAddToPlaylist = onAddToPlaylist,
+        onHeightChanged = onHeroHeightChanged
+    )
 
     // 歌词排在信息之前：它是这首歌的内容，下面的时长、比特率只是文件属性。
     LyricsSection(
@@ -304,6 +448,214 @@ private fun ViewModeContent(
 
     // 列表底部预留浮动导航栏空间。
     Spacer(modifier = Modifier.height(appleBottomBarClearance()))
+}
+
+/**
+ * 英雄区：色面铺满整个 hero（封面 + 标题 + 动作行），封面居中、标题在下方。
+ *
+ * 色面用 [SonColorFieldFill] 而不是固定高度的 [com.cycling.core.designsystem.theme.SonColorFieldBackground]：
+ * hero 高度取决于标题行数，固定高度只能估算，估短了光晕就会在动作区上方提前收掉。
+ */
+@Composable
+private fun SongHero(
+    song: Song,
+    isFavorite: Boolean,
+    onPlay: () -> Unit,
+    onFavorite: () -> Unit,
+    onAddToPlaylist: () -> Unit,
+    onHeightChanged: (Int) -> Unit
+) {
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
+    BoxWithConstraints(
+        modifier = Modifier
+            .fillMaxWidth()
+            .onSizeChanged { onHeightChanged(it.height) }
+    ) {
+        val artworkSize = minOf(maxWidth * HeroArtworkRatio, HeroArtworkMaxSize)
+
+        SonColorFieldFill(modifier = Modifier.matchParentSize())
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(
+                    // 16dp 而不是 24：动作区固定 276dp 宽（54 + 14 + 140 + 14 + 54），
+                    // 320dp 宽的机型上留 24 会被挤掉。
+                    start = SonSpacing.medium,
+                    end = SonSpacing.medium,
+                    // 顶栏是浮层：内容从它下面开始，色面本身仍铺到屏幕顶端。
+                    top = statusBarTop + SonSizes.shortNavigationBarHeight + SonSpacing.mediumSmall,
+                    bottom = 22.dp
+                ),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            // 投影留在裁剪之外：写进 M3Artwork 的 clip 里会被一起裁掉。
+            Box(
+                modifier = Modifier
+                    .size(artworkSize)
+                    .shadow(
+                        elevation = HeroArtworkShadow,
+                        shape = RoundedCornerShape(HeroArtworkCorner),
+                        clip = false
+                    )
+            ) {
+                M3Artwork(
+                    artwork = song.albumArt,
+                    placeholderIcon = SymbolIconName.MusicNote,
+                    shape = RoundedCornerShape(HeroArtworkCorner),
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+
+            Text(
+                text = song.title,
+                style = AppleType.title2Emphasized,
+                color = AppleTheme.colors.label,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(
+                    start = SonSpacing.small,
+                    end = SonSpacing.small,
+                    top = SonSpacing.large
+                )
+            )
+
+            Text(
+                text = song.artist,
+                style = AppleType.body,
+                color = AppleTheme.colors.secondaryLabel,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+
+            HeroMetaLine(song = song)
+
+            HeroActions(
+                isFavorite = isFavorite,
+                onPlay = onPlay,
+                onFavorite = onFavorite,
+                onAddToPlaylist = onAddToPlaylist
+            )
+        }
+    }
+}
+
+/** 元数据行：「专辑 · 时长 · 格式」，与歌单详情的 hero 元数据行同一个位置和字阶。 */
+@Composable
+private fun HeroMetaLine(song: Song) {
+    val unknown = stringResource(R.string.song_detail_unknown)
+    // 认不出来的 mimeType 不往这行塞：它会变成 "audio/x-..." 这种半截字符串。
+    val format = getFormatFromMimeType(song.mimeType, unknown)
+        .takeIf { '/' !in it && it != unknown }
+    val meta = listOfNotNull(
+        song.album.takeIf { it.isNotBlank() },
+        if (song.duration > 0) formatDuration(song.duration) else null,
+        format
+    ).joinToString(" · ")
+
+    if (meta.isNotBlank()) {
+        Text(
+            text = meta,
+            style = AppleType.footnote,
+            color = AppleTheme.colors.tertiaryLabel,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 4.dp)
+        )
+    }
+}
+
+/**
+ * 动作区：「圆钮 + 胶囊 + 圆钮」，几何取自歌单详情英雄区（54 / 140×50 / 54，间隔 14）。
+ * 播放仍是唯一的填充主按钮，用品牌红 —— 与合集页的动作簇保持同一套配色。
+ */
+@Composable
+private fun HeroActions(
+    isFavorite: Boolean,
+    onPlay: () -> Unit,
+    onFavorite: () -> Unit,
+    onAddToPlaylist: () -> Unit
+) {
+    Row(
+        modifier = Modifier.padding(top = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        HeroCircleButton(
+            icon = SymbolIconName.Favorite,
+            filled = isFavorite,
+            tint = if (isFavorite) AppleTheme.colors.systemRed else AppleTheme.colors.label,
+            contentDescription = if (isFavorite) {
+                stringResource(R.string.player_unfavorite_desc)
+            } else {
+                stringResource(R.string.player_favorite_desc)
+            },
+            onClick = onFavorite
+        )
+
+        Row(
+            modifier = Modifier
+                .width(HeroPlayPillWidth)
+                .height(HeroPlayPillHeight)
+                .clip(RoundedCornerShape(HeroPlayPillHeight / 2))
+                .background(AppleTheme.colors.systemRed)
+                .applePress(onClick = onPlay),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            M3SymbolIcon(
+                name = SymbolIconName.PlayArrow,
+                contentDescription = null,
+                filled = true,
+                tint = Color.White,
+                size = SonSizes.iconSmall
+            )
+            Spacer(modifier = Modifier.width(7.dp))
+            Text(
+                text = stringResource(R.string.song_detail_play),
+                style = AppleType.button,
+                color = Color.White
+            )
+        }
+
+        HeroCircleButton(
+            icon = SymbolIconName.PlaylistAdd,
+            filled = true,
+            tint = AppleTheme.colors.label,
+            contentDescription = stringResource(R.string.song_detail_add_to_playlist_desc),
+            onClick = onAddToPlaylist
+        )
+    }
+}
+
+/** hero 里的圆钮：54dp、`fill` 托底，图标 26dp —— 与胶囊同一视觉重量。 */
+@Composable
+private fun HeroCircleButton(
+    icon: SymbolIconName,
+    filled: Boolean,
+    tint: Color,
+    contentDescription: String?,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .size(HeroActionSize)
+            .clip(CircleShape)
+            .background(AppleTheme.colors.fill)
+            .applePress(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        M3SymbolIcon(
+            name = icon,
+            contentDescription = contentDescription,
+            filled = filled,
+            tint = tint,
+            size = 26.dp
+        )
+    }
 }
 
 /**
@@ -336,10 +688,7 @@ private fun LyricsSection(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            InfoSectionTitle(
-                text = stringResource(R.string.song_detail_section_lyrics),
-                modifier = Modifier
-            )
+            SectionTitle(text = stringResource(R.string.song_detail_section_lyrics))
             AppleTextAction(
                 label = stringResource(R.string.song_detail_lyrics_info),
                 icon = SymbolIconName.Checklist,
@@ -364,7 +713,7 @@ private fun LyricsSection(
 
             else -> {
                 val visible = if (expanded) lyrics else lyrics.take(CollapsedLyricsLines)
-                Column(verticalArrangement = Arrangement.spacedBy(SonSpacing.mediumSmall)) {
+                Column(verticalArrangement = Arrangement.spacedBy(SonSpacing.small)) {
                     visible.forEach { line ->
                         LyricsLine(line = line)
                     }
@@ -389,7 +738,7 @@ private fun LyricsSection(
 
 @Composable
 private fun LyricsLine(line: LyricsDisplayLine) {
-    Column(verticalArrangement = Arrangement.spacedBy(SonSpacing.extraSmall)) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(
             text = line.text,
             style = AppleType.body,
@@ -424,14 +773,18 @@ private fun EmptyLyrics(onEditLyrics: () -> Unit) {
 }
 
 @Composable
-private fun EditModeContent(    song: Song,
+private fun EditModeContent(
+    song: Song,
     uiState: SongDetailUiState,
     onIntent: (SongDetailIntent) -> Unit
 ) {
+    val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = SonLayout.screenMargin)
+            .padding(top = statusBarTop + SonSizes.shortNavigationBarHeight + SonSpacing.mediumSmall)
     ) {
         M3Artwork(
             artwork = song.albumArt,
@@ -440,7 +793,6 @@ private fun EditModeContent(    song: Song,
             modifier = Modifier
                 .size(SonSizes.headerArtwork)
                 .align(Alignment.CenterHorizontally)
-                .padding(top = SonSpacing.medium)
         )
 
         // 封面是立即生效的一次选择，没有草稿状态，所以入口放在封面上而不是表单末尾。
@@ -681,201 +1033,108 @@ private fun DiscardChangesDialog(
     )
 }
 
-@Composable
-private fun SongHeader(
-    song: Song,
-    isFavorite: Boolean,
-    onPlay: () -> Unit,
-    onFavorite: () -> Unit,
-    onAddToPlaylist: () -> Unit
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = SonLayout.screenMargin, vertical = SonSpacing.large),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        M3Artwork(
-            artwork = song.albumArt,
-            placeholderIcon = SymbolIconName.MusicNote,
-            shape = RoundedCornerShape(AppleDims.cornerL),
-            modifier = Modifier.size(SonSizes.headerArtwork)
-        )
-
-        Spacer(modifier = Modifier.height(SonSpacing.large))
-
-        Text(
-            text = song.title,
-            style = AppleType.title2Emphasized,
-            color = AppleTheme.colors.label,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
-        )
-
-        Spacer(modifier = Modifier.height(SonSpacing.extraSmall))
-
-        Text(
-            text = song.artist,
-            style = AppleType.body,
-            color = AppleTheme.colors.secondaryLabel,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        Spacer(modifier = Modifier.height(SonSpacing.extraSmall))
-
-        Text(
-            text = song.album,
-            style = AppleType.footnote,
-            color = AppleTheme.colors.secondaryLabel,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        Spacer(modifier = Modifier.height(SonSpacing.large))
-
-        // 主动作 + 次要动作并排一行。
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(SonSpacing.small),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppleActionButton(
-                label = stringResource(R.string.song_detail_play),
-                onClick = onPlay,
-                icon = SymbolIconName.PlayArrow
-            )
-
-            AppleCircleIconButton(
-                icon = SymbolIconName.Favorite,
-                filled = isFavorite,
-                contentDescription = if (isFavorite) {
-                    stringResource(R.string.player_unfavorite_desc)
-                } else {
-                    stringResource(R.string.player_favorite_desc)
-                },
-                onClick = onFavorite
-            )
-
-            AppleCircleIconButton(
-                icon = SymbolIconName.PlaylistAdd,
-                filled = true,
-                contentDescription = stringResource(R.string.song_detail_add_to_playlist_desc),
-                onClick = onAddToPlaylist
-            )
-        }
-    }
-}
-
-/** 圆形填充图标按钮，对应 FilledTonalIconButton 的 iOS 形态。 */
-@Composable
-private fun AppleCircleIconButton(
-    icon: SymbolIconName,
-    filled: Boolean,
-    contentDescription: String?,
-    onClick: () -> Unit
-) {
-    val interaction = remember { MutableInteractionSource() }
-    Box(
-        modifier = Modifier
-            .size(AppleDims.actionHeight)
-            .clip(CircleShape)
-            .background(AppleTheme.colors.fill)
-            .clickable(interactionSource = interaction, indication = null, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        M3SymbolIcon(
-            name = icon,
-            contentDescription = contentDescription,
-            filled = filled,
-            tint = AppleTheme.colors.label,
-            size = 20.dp
-        )
-    }
-}
-
+/**
+ * 属性区：三组分组卡片（基本信息 / 音频信息 / 文件信息 + 路径）。
+ *
+ * 用 [AppleGroupedSection] 而不是裸行 + 全宽分隔线：这是设置类二级页的容器，
+ * 页面底部因此和应用的其余部分长得一样，而不是一长条没有边界的表格。
+ */
 @Composable
 private fun SongInfoSection(song: Song, audioMetadata: AudioMetadata?) {
+    val unknown = stringResource(R.string.song_detail_unknown)
+    val bitrate = audioMetadata?.bitrate?.takeIf { it > 0 } ?: song.bitrate
+
+    // 文案全部在调用处取好：`stringResource` 只能出现在 composable 作用域里，
+    // 拼表时再取会让这一段的组合关系变得难读。
+    val durationLabel = stringResource(R.string.song_detail_duration)
+    val formatLabel = stringResource(R.string.song_detail_format)
+    val fileSizeLabel = stringResource(R.string.song_detail_file_size)
+    val albumArtistLabel = stringResource(R.string.song_detail_album_artist_label)
+    val yearLabel = stringResource(R.string.song_detail_year)
+    val genreLabel = stringResource(R.string.song_detail_genre)
+    val trackNumberLabel = stringResource(R.string.song_detail_track_number_label)
+    val discNumberLabel = stringResource(R.string.song_detail_disc_number_label)
+    val composerLabel = stringResource(R.string.song_detail_composer)
+    val publisherLabel = stringResource(R.string.song_detail_publisher_label)
+    val copyrightLabel = stringResource(R.string.song_detail_copyright_label)
+    val commentLabel = stringResource(R.string.song_detail_comment_label)
+
+    val basicRows = listOfNotNull(
+        durationLabel to formatDuration(song.duration),
+        formatLabel to getFormatFromMimeType(song.mimeType, unknown),
+        fileSizeLabel to formatFileSize(song.size),
+        audioMetadata?.albumArtist?.let { albumArtistLabel to it },
+        audioMetadata?.year?.let { yearLabel to it },
+        audioMetadata?.genre?.let { genreLabel to it },
+        audioMetadata?.trackNumber?.let { trackNumberLabel to it },
+        audioMetadata?.discNumber?.let { discNumberLabel to it },
+        audioMetadata?.composer?.let { composerLabel to it },
+        audioMetadata?.publisher?.let { publisherLabel to it },
+        audioMetadata?.copyright?.let { copyrightLabel to it },
+        audioMetadata?.comment?.let { commentLabel to it }
+    )
+
+    val bitrateLabel = stringResource(R.string.song_detail_bitrate)
+    val sampleRateLabel = stringResource(R.string.song_detail_sample_rate)
+    val channelsLabel = stringResource(R.string.song_detail_channels)
+    val encodingLabel = stringResource(R.string.song_detail_encoding)
+    val stereo = stringResource(R.string.song_detail_stereo)
+    val mono = stringResource(R.string.song_detail_mono)
+
+    val audioRows = listOfNotNull(
+        bitrateLabel to if (bitrate > 0) "$bitrate kbps" else unknown,
+        audioMetadata?.takeIf { it.sampleRate > 0 }?.let { sampleRateLabel to "${it.sampleRate} Hz" },
+        audioMetadata?.takeIf { it.channels > 0 }
+            ?.let { channelsLabel to (if (it.channels == 2) stereo else mono) },
+        audioMetadata?.takeIf { it.encodingType.isNotEmpty() }?.let { encodingLabel to it.encodingType }
+    )
+
+    val addedLabel = stringResource(R.string.song_detail_added_date)
+    val modifiedLabel = stringResource(R.string.song_detail_modified_date)
+    val fileRows = listOf(
+        addedLabel to formatDate(song.dateAdded, unknown),
+        modifiedLabel to formatDate(song.dateModified, unknown)
+    )
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = SonLayout.screenMargin)
     ) {
-        InfoSectionTitle(stringResource(R.string.song_detail_section_basic))
+        InfoGroup(title = stringResource(R.string.song_detail_section_basic), rows = basicRows)
+        InfoGroup(title = stringResource(R.string.song_detail_section_audio), rows = audioRows)
+        InfoGroup(title = stringResource(R.string.song_detail_section_file), rows = fileRows)
 
-        InfoItem(label = stringResource(R.string.song_detail_duration), value = formatDuration(song.duration))
-        InfoItem(label = stringResource(R.string.song_detail_format), value = getFormatFromMimeType(song.mimeType, stringResource(R.string.song_detail_unknown)))
-        InfoItem(label = stringResource(R.string.song_detail_file_size), value = formatFileSize(song.size))
-
-        audioMetadata?.let { metadata ->
-            if (metadata.albumArtist != null) {
-                InfoItem(label = stringResource(R.string.song_detail_album_artist_label), value = metadata.albumArtist!!)
-            }
-            if (metadata.year != null) {
-                InfoItem(label = stringResource(R.string.song_detail_year), value = metadata.year!!)
-            }
-            if (metadata.genre != null) {
-                InfoItem(label = stringResource(R.string.song_detail_genre), value = metadata.genre!!)
-            }
-            if (metadata.trackNumber != null) {
-                InfoItem(label = stringResource(R.string.song_detail_track_number_label), value = metadata.trackNumber!!)
-            }
-            if (metadata.discNumber != null) {
-                InfoItem(label = stringResource(R.string.song_detail_disc_number_label), value = metadata.discNumber!!)
-            }
-            if (metadata.composer != null) {
-                InfoItem(label = stringResource(R.string.song_detail_composer), value = metadata.composer!!)
-            }
-            if (metadata.publisher != null) {
-                InfoItem(label = stringResource(R.string.song_detail_publisher_label), value = metadata.publisher!!)
-            }
-            if (metadata.copyright != null) {
-                InfoItem(label = stringResource(R.string.song_detail_copyright_label), value = metadata.copyright!!)
-            }
-            if (metadata.comment != null) {
-                InfoItem(label = stringResource(R.string.song_detail_comment_label), value = metadata.comment!!)
-            }
+        SectionTitle(
+            text = stringResource(R.string.song_detail_section_path),
+            modifier = Modifier.padding(top = SonSpacing.large, bottom = SonLayout.sectionTitleGap)
+        )
+        AppleGroupedSection {
+            PathRow(path = song.path)
         }
-
-        Spacer(modifier = Modifier.height(SonSpacing.medium))
-
-        InfoSectionTitle(stringResource(R.string.song_detail_section_audio))
-
-        val bitrate = audioMetadata?.bitrate?.takeIf { it > 0 } ?: song.bitrate
-        InfoItem(label = stringResource(R.string.song_detail_bitrate), value = if (bitrate > 0) "$bitrate kbps" else stringResource(R.string.song_detail_unknown))
-
-        audioMetadata?.let { metadata ->
-            if (metadata.sampleRate > 0) {
-                InfoItem(label = stringResource(R.string.song_detail_sample_rate), value = "${metadata.sampleRate} Hz")
-            }
-            if (metadata.channels > 0) {
-                InfoItem(label = stringResource(R.string.song_detail_channels), value = if (metadata.channels == 2) stringResource(R.string.song_detail_stereo) else stringResource(R.string.song_detail_mono))
-            }
-            if (metadata.encodingType.isNotEmpty()) {
-                InfoItem(label = stringResource(R.string.song_detail_encoding), value = metadata.encodingType)
-            }
-        }
-
-        Spacer(modifier = Modifier.height(SonSpacing.medium))
-
-        InfoSectionTitle(stringResource(R.string.song_detail_section_file))
-
-        InfoItem(label = stringResource(R.string.song_detail_added_date), value = formatDate(song.dateAdded, stringResource(R.string.song_detail_unknown)))
-        InfoItem(label = stringResource(R.string.song_detail_modified_date), value = formatDate(song.dateModified, stringResource(R.string.song_detail_unknown)))
-
-        Spacer(modifier = Modifier.height(SonSpacing.medium))
-
-        InfoSectionTitle(stringResource(R.string.song_detail_section_path))
-
-        PathItem(path = song.path)
     }
 }
 
 @Composable
-private fun InfoSectionTitle(
-    text: String,
-    modifier: Modifier = Modifier.padding(bottom = SonLayout.sectionTitleGap)
-) {
+private fun InfoGroup(title: String, rows: List<Pair<String, String>>) {
+    if (rows.isEmpty()) return
+
+    SectionTitle(
+        text = title,
+        modifier = Modifier.padding(top = SonSpacing.large, bottom = SonLayout.sectionTitleGap)
+    )
+    AppleGroupedSection {
+        rows.forEachIndexed { index, (label, value) ->
+            InfoRow(label = label, value = value)
+            if (index != rows.lastIndex) {
+                AppleSettingsSeparator(inset = 16.dp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = AppleType.sectionTitle,
@@ -885,41 +1144,54 @@ private fun InfoSectionTitle(
 }
 
 @Composable
-private fun InfoItem(label: String, value: String) {
+private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = SonSpacing.small),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .heightIn(min = 44.dp)
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = label, style = AppleType.body, color = AppleTheme.colors.secondaryLabel)
-        Text(text = value, style = AppleType.body, color = AppleTheme.colors.label)
+        Text(
+            text = label,
+            style = AppleType.settingsTitle,
+            color = AppleTheme.colors.secondaryLabel,
+            modifier = Modifier.weight(1f)
+        )
+        Text(
+            text = value,
+            style = AppleType.settingsTitle,
+            color = AppleTheme.colors.label,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
     }
-
-    AppleSeparator()
 }
 
 @Composable
-private fun PathItem(path: String) {
+private fun PathRow(path: String) {
+    val context = LocalContext.current
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = SonSpacing.small),
+            .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             text = path,
             style = AppleType.footnote,
-            color = AppleTheme.colors.label,
+            color = AppleTheme.colors.secondaryLabel,
             modifier = Modifier.weight(1f)
         )
-
-        val context = LocalContext.current
         AppleTextAction(
             label = stringResource(R.string.song_detail_copy),
             icon = SymbolIconName.ContentCopy,
             onClick = {
-                val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val clipboard =
+                    context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 val clip = ClipData.newPlainText("Song Path", path)
                 clipboard.setPrimaryClip(clip)
             }

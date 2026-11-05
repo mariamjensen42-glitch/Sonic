@@ -10,7 +10,7 @@
 
 - **语言**：Kotlin 2.4.10（强制，禁止 Java/其他 JVM 语言）
 - **UI**：Jetpack Compose（BOM `2026.09.00`）+ Material 3 Expressive（`material3` 显式钉 `1.5.0-alpha29`，BOM 里的 1.4.0 缺 Expressive 组件集）
-- **架构**：Clean Architecture（core:domain / data / feature 三层）+ MVI（Intent/State/Effect 单向数据流），38 个 Gradle 模块
+- **架构**：Clean Architecture（core:domain / data / feature 三层）+ MVI（Intent/State/Effect 单向数据流），37 个 Gradle 模块
 - **DI**：Hilt 2.60.1 + KSP 2.3.13
 - **本地存储**：Room 2.7.1、DataStore Preferences
 - **播放**：Media3 ExoPlayer 1.9.0 + MediaSessionService（前台服务后台播放）
@@ -72,13 +72,13 @@ uv update --dev                  # 升级 zensical
 
 ## Architecture
 
-38 个 Gradle 模块（`settings.gradle.kts`），依赖方向严格单向：
+37 个 Gradle 模块（`settings.gradle.kts`），依赖方向严格单向：
 
 ```
 app ─┬→ feature:*（23 个）─┬→ core:ui ─→ core:designsystem
      │                     ├→ core:navigation ─→ core:designsystem
      │                     └→ core:domain ─→ core:model
-     └→ data ─┬→ core:database / core:datastore / core:network / core:online / core:player / core:lyrics
+     └→ data ─┬→ core:database / core:datastore / core:network / core:online / core:player
               └→ core:domain → core:model
 
 core:network → core:datastore → core:database → core:domain → core:model
@@ -113,7 +113,6 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 | **core:network** | 全部远程接口：DeepSeek、在线歌词（6 家）、封面、目录搜索、QQ 音乐账号与广场、`qrc/QrcCodec`、共享 `OkHttpClient` |
 | **core:online** | LX 音源脚本：QuickJS 运行时、脚本生命周期、宿主桥、插件管理、`PlayUrlProbe`、`OnlineStore`、在线搜索 |
 | **core:player** | 播放引擎：`PlayerManager`、`PlayerService`（MediaSessionService）、`engine/`、`audio/`（均衡器、BeatAnalyzer）、`di/PlayerModule` |
-| **core:lyrics** | 逐字歌词本机对齐：MediaCodec 解 PCM + ONNX Runtime（wav2vec2-CTC / fa-zh-CIF），音频不出设备 |
 | **core:designsystem** | 主题（M3 Expressive / HCT / 取色 / 动态色面）、`apple/`（Apple 风格 + Liquid Glass）、基础图标与媒体卡、**全部 `res/`**（`R` = `com.cycling.core.designsystem.R`） |
 | **core:ui** | 跨 feature 业务组件（`CollectionDetailScreen`、`PlaylistPage`、`SongComponents`、`SortMenu`…）+ 跨 feature 契约（`CollectionDetailUiState/Intent/Effect`、`LocalDownloadRequester`、`MediaLibraryPermission`） |
 | **core:navigation** | `Screen`/`LibraryDestination`/`SettingsDestination`（`sealed interface : NavKey`）、`Navigator`、`NavigationState`、`AppleBottomNavigationBar` |
@@ -148,7 +147,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
 ### 强制规则
 - **语言**：仅 Kotlin。新增 Java 文件禁止。
 - **UI**：全部 Jetpack Compose，禁止 XML View（`AndroidManifest`/资源文件除外）。
-- **包名**：根包 `com.cycling`；核心层 `com.cycling.core.{model,domain,database,datastore,network,online,player,lyrics}`；UI 基座 `com.cycling.core.{designsystem,ui,navigation}`；数据层 `com.cycling.data`；页面 `com.cycling.feature.<name>`；app 为 `com.cycling.sonic`。
+- **包名**：根包 `com.cycling`；核心层 `com.cycling.core.{model,domain,database,datastore,network,online,player}`；UI 基座 `com.cycling.core.{designsystem,ui,navigation}`；数据层 `com.cycling.data`；页面 `com.cycling.feature.<name>`；app 为 `com.cycling.sonic`。
 - **DI**：所有 ViewModel 用 `@HiltViewModel` + `@Inject constructor`；Repository 接口在 `core:domain`，实现在 `data` 并通过 Hilt `@Binds` 绑定；UseCase 用 `@Singleton class XxxUseCase @Inject constructor`。
 - **依赖方向**：`feature → core:* → core:domain → core:model`、`data → core:*`，绝不反向。`core:model` / `core:domain` / `core:testing` 是纯 JVM，不允许出现 `android.*` / `androidx.*`。
 - **异步**：用 Kotlin Coroutines + Flow；Repository 查询返回 `Flow<T>`，写操作用 `suspend`；ViewModel 中用 `viewModelScope.launch`。
@@ -203,7 +202,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   对话框里透出来。读不到壁纸时 `LocalSonMaterialEnabled` 为 false，材质自动失效。
   **封面不参与配色**：封面只经 `rememberArtworkBackdrop` 产出两样东西 —— `colors`（封面上真实
   存在的 1~3 个色相）与 `cells`（封面 4×4 平均色，行优先），都只供播放页 / 歌词页的
-  `SonDynamicBackdrop` 使用（前者定色相、后者带上封面的明暗与构图）；其余页面一律跟随壁纸。
+  `sonDynamicBackdrop` 使用（前者定色相、后者带上封面的明暗与构图）；其余页面一律跟随壁纸。
   这条边界的意思是**不按封面重建整套配色方案**，不是「封面上不能有图像」。
 - **颜色**：只能取自 `MaterialTheme.colorScheme.*`；M3 角色无法表达时才用
   `LocalSonExtendedColors.current`（封面占位、封面之上内容、歌词高亮、波形）。
@@ -234,7 +233,7 @@ benchmark ⇢ app（com.android.test，targetProjectPath，不在产品依赖链
   提供 ripple 与 state layer。Expressive 的按压反馈是**形状变形**，Material 组件（`Button`、
   `IconButton`、`ListItem`、`SegmentedButton`）内部已经实现，页面不要再手写形变或缩放。
 - **图标**：分两套，按页面语义选。
-  - 播放页 / 歌词页 / 队列页用 **`SonGlyph` + `SonGlyphIcon`**（`core:designsystem 的 components/SonGlyphs.kt`，
+  - 播放页 / 歌词页 / 队列页用 **`SonGlyph` + `SonGlyphIcon`**（`core:designsystem 的 components/SonIcons.kt`，
     二十个 Apple Music 造型的 `ImageVector` 手绘图标：运输键、心形、三点、歌词气泡、队列、随机 /
     循环 / 单曲循环、拖拽把手、垃圾桶、实心双音符、AirPlay、音量、下载、分享；描边统一 2.0，
     几何参考 Lucide ISC 与 Material Symbols Apache-2.0）。

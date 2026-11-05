@@ -7,11 +7,13 @@ import kotlinx.serialization.Serializable
  * `/v1/lyrics/get` endpoints).
  *
  * Search and get answer with the same `SongItem` object — the get endpoint merely fills in
- * `lyrics` — so one DTO covers both calls, exactly as [LrclibTrackDto] does for LRCLIB. Every field
- * is defaulted and every container empty-list-backed because the payload is external: a key that
- * disappears in an API version bump must read as "that field was not sent" instead of aborting the
- * lookup. The metadata keys the provider does not use (`createdAt`, `ncmMusicIds`, `matchContext`,
- * …) are dropped by `ignoreUnknownKeys`.
+ * `lyrics` — so one DTO covers both calls, exactly as [LrclibTrackDto] does for LRCLIB. `/get` also
+ * accepts a platform id (`?ncmMusicId=` / `?qqMusicId=`) and answers the same object, which is how
+ * an online track skips the search altogether. Every field is defaulted and every container
+ * empty-list-backed because the payload is external: a key that disappears in an API version bump
+ * must read as "that field was not sent" instead of aborting the lookup. The metadata keys the
+ * provider does not use (`appleMusicIds`, `spotifyIds`, `isrcs`, `matchContext`, …) are dropped by
+ * `ignoreUnknownKeys`.
  */
 @Serializable
 internal data class AmllSearchResponseDto(
@@ -21,7 +23,18 @@ internal data class AmllSearchResponseDto(
 
 @Serializable
 internal data class AmllSearchDataDto(
-    val items: List<AmllSongItemDto> = emptyList()
+    val items: List<AmllSongItemDto> = emptyList(),
+    /** 服务端分页信息。检索是子串匹配，泛用曲名一页装不下时靠它决定要不要再要一页。 */
+    val pagination: AmllPaginationDto? = null
+)
+
+@Serializable
+internal data class AmllPaginationDto(
+    val page: Int = 1,
+    val pageSize: Int = 0,
+    val total: Int = 0,
+    val totalPages: Int = 0,
+    val hasMore: Boolean = false
 )
 
 @Serializable
@@ -48,6 +61,11 @@ internal data class AmllSongItemDto(
     val qqMusicIds: List<String> = emptyList(),
     /** GitHub usernames of the TTML's contributors — what tells two submissions apart. */
     val authorUsernames: List<String> = emptyList(),
+    /**
+     * 这份文档的提交时间。同一录音有多份提交、其余信号又打平时用它定序：词库的审核标准逐年
+     * 收紧（旧投稿可能还是行级时间轴或旧的分词方式），新的一份更可能是按现行标准做的。
+     */
+    val createdAt: Long = 0,
     /** The TTML document itself. Only the get endpoint sends it; search leaves it null. */
     val lyrics: String? = null
 )

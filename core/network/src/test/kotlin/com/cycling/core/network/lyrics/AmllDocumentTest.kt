@@ -72,6 +72,42 @@ class AmllDocumentTest {
         assertFalse(amllExceedsTrack("<tt><body><p begin=\"00:01.000\">x</p></body></tt>", 30_000))
     }
 
+    // ── 反方向：歌词早早结束 = 另一个剪辑版 ──────────────────────────
+
+    private val shortTtml = """
+        <tt><body dur="01:30.000"><div begin="00:05.000" end="01:30.000">
+        <p begin="00:05.000" end="01:30.000"><span>故</span></p></div></body></tt>
+    """.trimIndent()
+
+    @Test
+    fun `lyrics that end far before the track are another cut`() {
+        // 4 分钟的歌配 1 分半就唱完的歌词：TV size / 剪辑版，逐字时间轴整体对不上。
+        assertTrue(amllEndsTooEarly(shortTtml, 240_000))
+    }
+
+    @Test
+    fun `a long outro inside the margin is not another cut`() {
+        // 3:00 的曲子配 1:30 的歌词刚好落在 60 秒的下限上 —— 边界内不判。
+        assertFalse(amllEndsTooEarly(shortTtml, 150_000))
+    }
+
+    @Test
+    fun `an unknown or short track is never judged as ending too early`() {
+        assertFalse(amllEndsTooEarly(shortTtml, 0))
+        assertFalse(amllEndsTooEarly("<tt><body><p begin=\"00:01.000\">x</p></body></tt>", 240_000))
+    }
+
+    @Test
+    fun `usability needs timed lines and a length that fits`() {
+        assertTrue(amllIsUsable(ttml, 269_000))
+        // 乐器 / 占位文档
+        assertFalse(amllIsUsable("<tt><body dur=\"00:00.000\"/></tt>", 269_000))
+        // 比整首歌还长
+        assertFalse(amllIsUsable(ttml, 200_000))
+        // 早早结束
+        assertFalse(amllIsUsable(shortTtml, 240_000))
+    }
+
     @Test
     fun `parses the clock time TTML uses`() {
         assertEquals(265_541L, parseTtmlClock("04:25.541"))

@@ -81,19 +81,7 @@ data class PlayerUiState(
     /** 歌词非当前行是否按距离虚化。 */
     val lyricsBlurEnabled: Boolean = true,
     /** 歌词是否显示译文。 */
-    val lyricsTranslationEnabled: Boolean = true,
-    /**
-     * 本机是否装了逐字对齐模型。
-     *
-     * 没装模型时歌词页不摆「逐字对齐」这一项 —— 一个按了只会失败的入口比没有更糟。
-     */
-    val lyricsAlignmentAvailable: Boolean = false,
-    /** 模型该放到哪个目录；没装模型时在面板里直接告诉用户。 */
-    val lyricsAlignmentModelDir: String = "",
-    /** 正在跑逐字对齐（整首解码 + 推理，真机约一分钟）。 */
-    val isAligningLyrics: Boolean = false,
-    /** 对齐进度 0f..1f。 */
-    val lyricsAlignmentProgress: Float = 0f
+    val lyricsTranslationEnabled: Boolean = true
 )
 
 /** 歌词偏移一次调整的步长，也是界面上两个按钮的量。 */
@@ -127,13 +115,6 @@ sealed interface PlayerIntent {
 
     /** Asks for the current song's lyrics again, ignoring whatever was downloaded for it before. */
     data object RefreshLyrics : PlayerIntent
-
-    /**
-     * 用本机的 ONNX 模型把当前这份**行级**歌词对齐成逐字。
-     *
-     * 只对本地文件有效：在线曲目没有可解码的音频。已经是逐字的歌词不覆盖。
-     */
-    data object AlignLyrics : PlayerIntent
 
     /** 打开「选择歌词」：向各在线来源要一份版本列表。每次打开都重新查，不做缓存。 */
     data object OpenLyricsCandidates : PlayerIntent

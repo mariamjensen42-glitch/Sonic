@@ -49,10 +49,6 @@ mockk = "1.13.12"
 # （com.dokar.quickjs 包名、QuickJs.create(dispatcher)、AsyncFunctionBinding 均逐一对齐过）。
 quickjs = "1.0.5"
 
-# ONNX Runtime（逐字歌词对齐的本地推理）。AAR 自带各 ABI 的 libonnxruntime.so，
-# 版本与 MeloX-AutoSync 的导出约定对齐（1.31.0 已验证能读同一批 int8 模型）。
-onnxruntime = "1.31.0"
-
 # benchmark（为将来的 macrobenchmark 模块保留的版本声明）
 benchmark = "1.5.0"
 androidxTestUiautomator = "2.3.0"
@@ -135,9 +131,6 @@ jaudiotagger = { group = "net.jthink", name = "jaudiotagger", version.ref = "jau
 
 #quickjs（在线音源脚本运行时）
 quickjs-android = { group = "io.github.dokar3", name = "quickjs-kt-android", version.ref = "quickjs" }
-
-#onnxruntime（逐字歌词对齐推理）
-onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntime" }
 
 
 #timber

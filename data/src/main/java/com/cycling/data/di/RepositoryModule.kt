@@ -14,7 +14,6 @@ import com.cycling.data.repository.ExcludedFolderRepositoryImpl
 import com.cycling.data.repository.LibraryTransferRepositoryImpl
 import com.cycling.data.repository.ListeningStatsRepositoryImpl
 import com.cycling.data.repository.LyricsRepositoryImpl
-import com.cycling.data.repository.LyricsAlignmentRepositoryImpl
 import com.cycling.data.repository.MetadataScraperRepositoryImpl
 import com.cycling.data.repository.MusicScannerRepositoryImpl
 import com.cycling.data.repository.OnlinePlaylistRepositoryImpl
@@ -39,7 +38,6 @@ import com.cycling.core.domain.repository.ExcludedFolderRepository
 import com.cycling.core.domain.repository.LibraryTransferRepository
 import com.cycling.core.domain.repository.ListeningStatsRepository
 import com.cycling.core.domain.repository.LyricsRepository
-import com.cycling.core.domain.repository.LyricsAlignmentRepository
 import com.cycling.core.domain.repository.MetadataScraperRepository
 import com.cycling.core.domain.repository.MusicScannerRepository
 import com.cycling.core.domain.online.OnlinePlaylistRepository
@@ -135,12 +133,6 @@ abstract class RepositoryModule {
     abstract fun bindLyricsRepository(
         lyricsRepositoryImpl: LyricsRepositoryImpl
     ): LyricsRepository
-
-    @Binds
-    @Singleton
-    abstract fun bindLyricsAlignmentRepository(
-        lyricsAlignmentRepositoryImpl: LyricsAlignmentRepositoryImpl
-    ): LyricsAlignmentRepository
 
     @Binds
     @Singleton

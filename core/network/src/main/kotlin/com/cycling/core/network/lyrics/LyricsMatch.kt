@@ -212,30 +212,72 @@ internal fun selectLrclibLyrics(candidates: List<LrclibTrackDto>, query: LyricsQ
  * 词库的 `/v1/lyrics/search` 是**子串**匹配（实测 `emon` 能搜到 `Lemon`），索引的是
  * `musicNames` 里作者登记的全部写法 —— 既有规范曲名，也有 `匿名M (feat. 初音ミク & ARuFa)`、
  * `日剧《非自然死亡》主题曲` 这种别名。所以先去噪曲名（命中率最高），本地标签恰好就是词库里那个
- * 写法时再去原文。两条变体只在第一条没结果时才会依次请求，命中时仍然只有一次搜索。
+ * 写法时再去原文，最后再补一条「只留下前半截」的写法。
+ *
+ * 第三条针对的是两种本地标签：`Lemon / レモン` 这种一个标签里塞了两个名字的（词库里它们是两条
+ * `musicNames`，整串拿去做子串匹配一条都不命中），以及 `《晴天》` 这种把书名号也写进标签的
+ * （括号被 [TrackText.baseTitle] 当成版本说明整段吃掉，只剩原文能搜，而词库里登记的是 `晴天`）。
+ * 两者都只是「换个写法再问一次」，所以最多三条：命中一次就停，前两条都落空才多付一次请求。
  */
-internal fun amllSearchTerms(query: LyricsQuery): List<String> =
-    listOf(query.searchTitle, query.title)
+internal fun amllSearchTerms(query: LyricsQuery): List<String> {
+    val terms = mutableListOf(query.searchTitle, query.title)
+    val simplified = amllSimplifiedTerm(query.searchTitle) ?: amllSimplifiedTerm(query.title)
+    if (simplified != null) terms += simplified
+
+    return terms
         .map { it.trim() }
         .filter { it.isNotEmpty() }
         .distinctBy { it.lowercase() }
+}
+
+/**
+ * [raw] 的另一种可能写法：先取分隔符前的前半截（`Lemon / レモン` → `Lemon`），再不行就去掉
+ * 括号符号而保留内容（`《晴天》` → `晴天`）。没有可简化的写法时返回 `null`。
+ *
+ * 后一条只在整个曲名被括号包住时才算 —— 那种曲名去噪后只能退回原文（括号里没有可丢的版本说明），
+ * 而词库里登记的是不带书名号的写法。`Song (Live) - Remastered 2011` 这种半截括号不在其列：
+ * 去掉括号符号只会得到一个谁都没登记过的 `Song Live - Remastered 2011`。
+ */
+private fun amllSimplifiedTerm(raw: String): String? {
+    val head = raw.split(SUBTITLE_SEPARATOR).firstOrNull()?.trim().orEmpty()
+    if (head.isNotEmpty() && !head.equals(raw.trim(), ignoreCase = true)) return head
+
+    if (TrackText.baseTitle(raw) == raw.trim()) {
+        val unbracketed = raw.replace(BRACKET_MARK, "").trim()
+        if (unbracketed.isNotEmpty() && unbracketed != raw.trim()) return unbracketed
+    }
+
+    return null
+}
+
+/**
+ * 一个标签里塞了两个名字时用的分隔符：`Lemon / レモン`、`Song ｜ Song (CN)`。
+ *
+ * 要求至少一侧有空白，`24/7`、`AC/DC` 这类曲名里的斜杠才不会被当成两名分隔。
+ */
+private val SUBTITLE_SEPARATOR = Regex("\\s+[/／|｜]\\s*|\\s*[/／|｜]\\s+")
+
+/** 只去掉括号符号本身，内容留下 —— `《晴天》` 与词库里的 `晴天` 是同一首歌。 */
+private val BRACKET_MARK = Regex("[()（）\\[\\]【】〈〉《》]")
 
 /**
  * Orders AMLL's search results so the submission belonging to the local file comes first.
  *
  * The artist has already been checked (see [selectAmllCandidates]); what is left is *which
- * submission* of that recording. Three signals decide, strongest first:
+ * submission* of that recording. Four signals decide, strongest first:
  *
  * 1. 平台 id（[platformRank]）—— 词库登记的网易云 / QQ id 与本曲相同，就是同一条母带；
  * 2. 曲名强度 —— `Song` 排在 `Song (Live)` 前面，后者只是去噪之后才同名；
- * 3. 专辑 —— 本地标签的专辑与文档登记的一致，说明是同一个发行版本。
+ * 3. 专辑 —— 本地标签的专辑与文档登记的一致，说明是同一个发行版本；
+ * 4. 提交时间 —— 同一录音的两份提交打平时，新的那份更可能按现行审核标准做的（旧投稿可能还是
+ *    行级时间轴或旧的分词方式）。
  *
  * This ranks rather than filters: a single whose album tag differs from the album it also appears
  * on is still the same recording, and rejecting it would lose the lyrics entirely. The sort is
  * stable, so whatever the signals cannot separate keeps the order the server ranked it in — which
  * is also why this provider does no duration comparison before downloading: AMLL's `dur` is the
  * last lyric timestamp, not the track's length. It is only used afterwards, and only one way — see
- * `amllExceedsTrack`.
+ * `amllExceedsTrack` and `amllEndsTooEarly`.
  */
 internal fun rankAmllCandidates(
     candidates: List<AmllSongItemDto>,
@@ -244,6 +286,7 @@ internal fun rankAmllCandidates(
     compareByDescending<AmllSongItemDto> { it.platformRank(query) }
         .thenBy { it.titleLevel(query.title).ordinal }
         .thenByDescending { it.albumRank(query.album) }
+        .thenByDescending { it.createdAt }
 )
 
 /**
@@ -279,7 +322,8 @@ private fun AmllSongItemDto.albumRank(album: String): Int {
 }
 
 /**
- * The AMLL submissions worth keeping for [query]: same title, same artist, release-album first.
+ * The AMLL submissions worth keeping for [query]: the one the platform id names, else same title
+ * and same artist, release-album first.
  *
  * The provider searches by **title only** and filters here, because the API's own `artistName`
  * parameter proved unreliable: a search for `musicName=Lemon&artistName=米津玄師` answers empty
@@ -292,22 +336,27 @@ private fun AmllSongItemDto.albumRank(album: String): Int {
  * the search endpoint answers substring matches — a query for `晴天` also returns `晴天 (Live)`.
  *
  * 本地**没有歌手标签**时不再一刀切放弃（那会让一整类文件的 AMLL 歌词永远取不到），改为只采信有
- * 旁证的结果：平台 id 相同、专辑同名、或整个词库里这个曲名只有一份文档。三者都没有时仍然放弃
- * —— 同名曲目随手挑一份，等于把别人的歌词显示出来。
+ * 旁证的结果：专辑同名、或整个词库里这个曲名只有一份文档。两者都没有时仍然放弃 —— 同名曲目
+ * 随手挑一份，等于把别人的歌词显示出来。
+ *
+ * 平台 id 命中则直接决定，不再拿曲名、歌手复核（本地有没有歌手标签都一样）：词库的审核前提就是
+ * 「一份文档里列出的各平台 id 对应同一段音频」，id 相同即同一条母带。而本地标签恰恰是最不可靠的
+ * 一侧 —— 同一首歌写成 `米津玄師` / `Kenshi Yonezu` / `Lemon - Single` 都很常见，按名字复核会把
+ * 明明 id 对得上的歌词丢掉。
  */
 internal fun selectAmllCandidates(
     candidates: List<AmllSongItemDto>,
     query: LyricsQuery
 ): List<AmllSongItemDto> {
+    val identified = candidates.filter { it.id > 0 && it.platformRank(query) > 0 }
+    if (identified.isNotEmpty()) return rankAmllCandidates(identified, query)
+
     val titled = candidates.filter { it.id > 0 && it.namesTitle(query.title) }
     if (titled.isEmpty()) return emptyList()
 
     if (query.artist.isNotBlank()) {
         return rankAmllCandidates(titled.filter { it.namesArtist(query.artist) }, query)
     }
-
-    val byPlatform = titled.filter { it.platformRank(query) > 0 }
-    if (byPlatform.isNotEmpty()) return rankAmllCandidates(byPlatform, query)
 
     val onAlbum = titled.filter { it.albumRank(query.album) == 2 }
     if (onAlbum.isNotEmpty()) return rankAmllCandidates(onAlbum, query)
